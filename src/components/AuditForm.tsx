@@ -78,7 +78,7 @@ export function AuditForm() {
         <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
           Отправить досье на проверку
         </h2>
-        <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+        <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground">
           Заполните базовые данные по делу и прикрепите фотографии протоколов. После отправки вы
           сможете сразу перейти в Telegram-чат для передачи оригиналов и видео.
         </p>
@@ -86,7 +86,7 @@ export function AuditForm() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mt-8 space-y-6 rounded-lg border border-border bg-card p-6 md:p-8"
+          className="gloss-panel mt-8 space-y-6 rounded-lg border border-border p-6 md:p-8"
         >
           <div className="grid gap-5 md:grid-cols-2">
             <div className="space-y-2">
@@ -98,7 +98,7 @@ export function AuditForm() {
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
                 placeholder="@username или Алексей"
-                className="h-12 bg-background px-4 text-base"
+                className="h-12 bg-background px-4 text-base md:text-base"
               />
             </div>
 
@@ -113,7 +113,7 @@ export function AuditForm() {
                     type="button"
                     variant="outline"
                     className={cn(
-                      "h-12 w-full justify-start border-input bg-background px-4 text-left text-base font-medium text-foreground hover:border-primary",
+                      "h-12 w-full justify-center border-input bg-background px-4 text-center text-base font-medium text-foreground hover:border-primary",
                       !protocolDate && "text-muted-foreground",
                     )}
                   >
@@ -145,7 +145,7 @@ export function AuditForm() {
               Текущий этап
             </Label>
             <Select value={stage} onValueChange={(v) => setStage(v as CaseStage)}>
-              <SelectTrigger id="case-stage" className="h-12 bg-background px-4 text-base">
+              <SelectTrigger id="case-stage" className="h-12 justify-center bg-background px-4 text-base">
                 <SelectValue placeholder="Выберите стадию дела" />
               </SelectTrigger>
               <SelectContent>
@@ -172,16 +172,16 @@ export function AuditForm() {
               value={details}
               onChange={(e) => setDetails(e.target.value)}
               placeholder="Были ли понятые или видеозапись, дули ли в трубку на месте, заявлялись ли ходатайства..."
-              className="bg-background p-4 text-base"
+              className="bg-background p-4 text-base md:text-base"
             />
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
               <Label htmlFor="file-upload" className="text-base font-semibold text-foreground">
                 Материалы дела (фото / PDF)
               </Label>
-              <span className="font-mono text-sm font-medium text-muted-foreground">
+              <span className="font-mono text-base font-medium text-muted-foreground">
                 {files.length} / {MAX_FILES} файлов
               </span>
             </div>
@@ -212,7 +212,7 @@ export function AuditForm() {
                 {files.map((file, index) => (
                   <li
                     key={`${file.name}-${index}`}
-                    className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3.5 py-2.5 text-sm"
+                    className="flex items-center justify-center gap-2 rounded-md border border-border bg-background px-3.5 py-2.5 text-base"
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <FileText className="h-4 w-4 shrink-0 text-primary" />
@@ -245,9 +245,9 @@ export function AuditForm() {
       </div>
 
       <Dialog open={submitted} onOpenChange={setSubmitted}>
-        <DialogContent className="border-border bg-card sm:max-w-md">
-          <DialogHeader>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-primary">
+        <DialogContent className="gloss-panel border-border sm:max-w-md">
+          <DialogHeader className="text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary">
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <DialogTitle className="text-2xl font-bold">Заявка принята</DialogTitle>

@@ -33,12 +33,12 @@ export function StatuteCalculator() {
         <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
           Калькулятор срока давности привлечения
         </h2>
-        <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+        <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground">
           По делам об административных правонарушениях по ст. 12.26 КоАП РФ постановление не может
           быть вынесено по истечении 1 года со дня совершения.
         </p>
 
-        <div className="mt-8 grid gap-6 rounded-lg border border-border bg-card p-6 md:grid-cols-2 md:p-8">
+        <div className="gloss-panel mt-8 grid gap-6 rounded-lg border border-border p-6 md:grid-cols-2 md:p-8">
           <div className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="protocol-date-btn" className="text-base font-semibold text-foreground">
@@ -50,7 +50,7 @@ export function StatuteCalculator() {
                     id="protocol-date-btn"
                     variant="outline"
                     className={cn(
-                      "h-12 w-full justify-start border-input bg-background px-4 text-left text-base font-medium text-foreground hover:border-primary",
+                      "h-12 w-full justify-center border-input bg-background px-4 text-center text-base font-medium text-foreground hover:border-primary",
                       !protocolDate && "text-muted-foreground",
                     )}
                   >
@@ -78,12 +78,12 @@ export function StatuteCalculator() {
               </Popover>
             </div>
 
-            <div className="flex items-start justify-between gap-4 rounded-md border border-border bg-background/60 p-4">
-              <div className="space-y-1">
+            <div className="flex flex-col items-center gap-4 rounded-md border border-border bg-background/60 p-5">
+              <div className="space-y-2">
                 <Label htmlFor="transfer-switch" className="text-base font-semibold leading-snug text-foreground">
                   Заявлялось ли ходатайство о переносе дела по месту жительства?
                 </Label>
-                <p className="text-sm font-medium text-primary">
+                <p className="text-base font-semibold text-primary">
                   {transferRequested ? "Да, заявлялось" : "Нет, не заявлялось"}
                 </p>
               </div>
@@ -131,7 +131,7 @@ export function StatuteCalculator() {
 
                 <div
                   className={cn(
-                    "mt-5 flex items-start gap-3 rounded-md border p-4 text-sm leading-relaxed",
+                    "mt-5 flex flex-col items-center gap-3 rounded-md border p-4 text-base leading-relaxed",
                     transferRequested
                       ? "border-primary/70 bg-primary/15 text-foreground"
                       : "border-border bg-muted/40 text-muted-foreground",

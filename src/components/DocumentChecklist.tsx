@@ -75,25 +75,25 @@ export function DocumentChecklist() {
   return (
     <section id="checklist" className="border-t border-border py-16 md:py-20">
       <div className="mx-auto max-w-4xl px-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col items-center gap-5">
           <div>
             <p className="font-mono text-sm font-semibold uppercase tracking-widest text-primary">
               Ознакомление с делом
             </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
               Что нужно сфотографировать в суде
             </h2>
-            <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+            <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground">
               Нажмите на любой документ, чтобы увидеть, какие именно нарушения и несостыковки в нём
               проверяются.
             </p>
           </div>
-          <div className="rounded-md border border-border bg-card px-3.5 py-2 font-mono text-sm font-medium text-muted-foreground">
+          <div className="rounded-md border border-border bg-card px-4 py-2.5 font-mono text-base font-medium text-muted-foreground">
             Отмечено: <span className="text-foreground">{checkedCount}</span> / {DOCUMENTS.length}
           </div>
         </div>
 
-        <div className="mt-8 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+        <div className="gloss-panel mt-8 divide-y divide-border overflow-hidden rounded-lg border border-border">
           {DOCUMENTS.map((doc, index) => {
             const isOpen = expandedId === doc.id;
             const isChecked = Boolean(checkedIds[doc.id]);
@@ -110,7 +110,7 @@ export function DocumentChecklist() {
                       setExpandedId(isOpen ? null : doc.id);
                     }
                   }}
-                  className="flex w-full cursor-pointer items-start gap-4 px-5 py-4 text-left transition-colors hover:bg-accent/50"
+                  className="flex w-full cursor-pointer items-center gap-4 px-5 py-4 transition-colors hover:bg-accent/50"
                 >
                   <button
                     type="button"
@@ -126,7 +126,7 @@ export function DocumentChecklist() {
                   </button>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-2.5">
+                    <div className="flex flex-wrap items-baseline justify-center gap-2.5">
                       <span className="font-mono text-sm font-semibold text-primary">
                         0{index + 1}
                       </span>
@@ -151,7 +151,7 @@ export function DocumentChecklist() {
                 </div>
 
                 {isOpen && (
-                  <div className="border-t border-border/80 bg-background/75 px-5 py-4 pl-14">
+                  <div className="border-t border-border/80 bg-background/75 px-5 py-5">
                     <div className="font-mono text-sm font-semibold uppercase tracking-wider text-primary">
                       Что проверяется при аудите
                     </div>
