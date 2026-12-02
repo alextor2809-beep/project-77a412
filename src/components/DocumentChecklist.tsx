@@ -77,18 +77,18 @@ export function DocumentChecklist() {
       <div className="mx-auto max-w-4xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-primary">
+            <p className="font-mono text-sm font-semibold uppercase tracking-widest text-primary">
               Ознакомление с делом
             </p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
               Что нужно сфотографировать в суде
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            <p className="mt-3 max-w-2xl text-base text-muted-foreground">
               Нажмите на любой документ, чтобы увидеть, какие именно нарушения и несостыковки в нём
               проверяются.
             </p>
           </div>
-          <div className="font-mono text-xs text-muted-foreground">
+          <div className="rounded-md border border-border bg-card px-3.5 py-2 font-mono text-sm font-medium text-muted-foreground">
             Отмечено: <span className="text-foreground">{checkedCount}</span> / {DOCUMENTS.length}
           </div>
         </div>
@@ -127,35 +127,35 @@ export function DocumentChecklist() {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2.5">
-                      <span className="font-mono text-xs text-muted-foreground">
+                      <span className="font-mono text-sm font-semibold text-primary">
                         0{index + 1}
                       </span>
                       <span
                         className={cn(
-                          "font-semibold text-foreground",
+                          "text-base font-bold text-foreground sm:text-lg",
                           isChecked && "text-muted-foreground line-through",
                         )}
                       >
                         {doc.title}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm text-muted-foreground">{doc.summary}</p>
+                    <p className="mt-1 text-base text-muted-foreground">{doc.summary}</p>
                   </div>
 
                   <ChevronDown
                     className={cn(
-                      "mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                      "mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200",
                       isOpen && "rotate-180 text-primary",
                     )}
                   />
                 </div>
 
                 {isOpen && (
-                  <div className="border-t border-border/60 bg-background/60 px-5 py-4 pl-14">
-                    <div className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                  <div className="border-t border-border/80 bg-background/75 px-5 py-4 pl-14">
+                    <div className="font-mono text-sm font-semibold uppercase tracking-wider text-primary">
                       Что проверяется при аудите
                     </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-foreground/90">
+                    <p className="mt-1.5 text-base leading-relaxed text-foreground">
                       {doc.auditFocus}
                     </p>
                   </div>

@@ -27,13 +27,13 @@ export function StatuteCalculator() {
   return (
     <section id="calculator" className="border-t border-border py-16 md:py-20">
       <div className="mx-auto max-w-4xl px-5">
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">
+        <p className="font-mono text-sm font-semibold uppercase tracking-widest text-primary">
           ст. 4.5 КоАП РФ
         </p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
           Калькулятор срока давности привлечения
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+        <p className="mt-3 max-w-2xl text-base text-muted-foreground">
           По делам об административных правонарушениях по ст. 12.26 КоАП РФ постановление не может
           быть вынесено по истечении 1 года со дня совершения.
         </p>
@@ -41,7 +41,7 @@ export function StatuteCalculator() {
         <div className="mt-8 grid gap-6 rounded-lg border border-border bg-card p-6 md:grid-cols-2 md:p-8">
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="protocol-date-btn" className="text-sm font-medium text-foreground">
+              <Label htmlFor="protocol-date-btn" className="text-base font-semibold text-foreground">
                 Дата составления протокола
               </Label>
               <Popover open={open} onOpenChange={setOpen}>
@@ -50,11 +50,11 @@ export function StatuteCalculator() {
                     id="protocol-date-btn"
                     variant="outline"
                     className={cn(
-                      "w-full justify-start bg-background text-left font-normal",
+                      "h-12 w-full justify-start border-input bg-background px-4 text-left text-base font-medium text-foreground hover:border-primary",
                       !protocolDate && "text-muted-foreground",
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
+                    <CalendarIcon className="mr-2.5 h-5 w-5 text-primary" />
                     {protocolDate ? (
                       format(protocolDate, "d MMMM yyyy", { locale: ru })
                     ) : (
@@ -80,10 +80,10 @@ export function StatuteCalculator() {
 
             <div className="flex items-start justify-between gap-4 rounded-md border border-border bg-background/60 p-4">
               <div className="space-y-1">
-                <Label htmlFor="transfer-switch" className="text-sm font-medium leading-snug">
+                <Label htmlFor="transfer-switch" className="text-base font-semibold leading-snug text-foreground">
                   Заявлялось ли ходатайство о переносе дела по месту жительства?
                 </Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm font-medium text-primary">
                   {transferRequested ? "Да, заявлялось" : "Нет, не заявлялось"}
                 </p>
               </div>
@@ -101,28 +101,28 @@ export function StatuteCalculator() {
               <>
                 <div className="space-y-4">
                   <div>
-                    <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                    <div className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
                       Точная дата истечения 1 года
                     </div>
-                    <div className="mt-1 font-mono text-2xl font-semibold text-foreground">
+                    <div className="mt-1 font-mono text-3xl font-bold text-foreground">
                       {format(result.expirationDate, "dd.MM.yyyy")}
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="mt-0.5 text-sm text-muted-foreground">
                       {format(result.expirationDate, "d MMMM yyyy 'г.'", { locale: ru })}
                     </div>
                   </div>
 
                   <div className="border-t border-border pt-4">
-                    <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                    <div className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
                       {result.isExpired ? "Статус срока" : "Осталось до истечения"}
                     </div>
                     {result.isExpired ? (
-                      <div className="mt-1 font-mono text-xl font-semibold text-primary">
+                      <div className="mt-1 font-mono text-2xl font-bold text-primary">
                         Срок давности истёк ({Math.abs(result.daysRemaining)}{" "}
                         {pluralizeDays(result.daysRemaining)} назад)
                       </div>
                     ) : (
-                      <div className="mt-1 font-mono text-3xl font-semibold text-primary">
+                      <div className="mt-1 font-mono text-4xl font-bold text-primary">
                         {result.daysRemaining} {pluralizeDays(result.daysRemaining)}
                       </div>
                     )}
@@ -131,13 +131,13 @@ export function StatuteCalculator() {
 
                 <div
                   className={cn(
-                    "mt-5 flex items-start gap-2.5 rounded-md border p-3 text-xs leading-relaxed",
+                    "mt-5 flex items-start gap-3 rounded-md border p-4 text-sm leading-relaxed",
                     transferRequested
-                      ? "border-primary/50 bg-primary/10 text-foreground"
+                      ? "border-primary/70 bg-primary/15 text-foreground"
                       : "border-border bg-muted/40 text-muted-foreground",
                   )}
                 >
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                   <span>
                     {transferRequested
                       ? "Внимание: при удовлетворении ходатайства о пересылке дела по месту жительства срок давности приостанавливается с момента удовлетворения ходатайства до поступления материалов в суд по месту жительства (ч. 5 ст. 4.5 КоАП РФ). Прибавьте к указанной дате фактическое время почтового пробега."
@@ -146,7 +146,7 @@ export function StatuteCalculator() {
                 </div>
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Выберите дату составления протокола, чтобы увидеть расчёт.
               </p>
             )}

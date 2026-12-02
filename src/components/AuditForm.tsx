@@ -72,11 +72,13 @@ export function AuditForm() {
   return (
     <section id="audit-form" className="border-t border-border py-16 md:py-20">
       <div className="mx-auto max-w-4xl px-5">
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">Пре-скрининг</p>
+        <p className="font-mono text-sm font-semibold uppercase tracking-widest text-primary">
+          Пре-скрининг
+        </p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
           Отправить досье на проверку
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+        <p className="mt-3 max-w-2xl text-base text-muted-foreground">
           Заполните базовые данные по делу и прикрепите фотографии протоколов. После отправки вы
           сможете сразу перейти в Telegram-чат для передачи оригиналов и видео.
         </p>
@@ -88,18 +90,22 @@ export function AuditForm() {
         >
           <div className="grid gap-5 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="contact-input">Имя или ник в Telegram</Label>
+              <Label htmlFor="contact-input" className="text-base font-semibold text-foreground">
+                Имя или ник в Telegram
+              </Label>
               <Input
                 id="contact-input"
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
                 placeholder="@username или Алексей"
-                className="bg-background"
+                className="h-12 bg-background px-4 text-base"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="form-protocol-date">Дата протокола</Label>
+              <Label htmlFor="form-protocol-date" className="text-base font-semibold text-foreground">
+                Дата протокола
+              </Label>
               <Popover open={dateOpen} onOpenChange={setDateOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -107,11 +113,11 @@ export function AuditForm() {
                     type="button"
                     variant="outline"
                     className={cn(
-                      "w-full justify-start bg-background text-left font-normal",
+                      "h-12 w-full justify-start border-input bg-background px-4 text-left text-base font-medium text-foreground hover:border-primary",
                       !protocolDate && "text-muted-foreground",
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
+                    <CalendarIcon className="mr-2.5 h-5 w-5 text-primary" />
                     {protocolDate
                       ? format(protocolDate, "dd.MM.yyyy")
                       : "Выберите дату протокола"}
@@ -135,35 +141,47 @@ export function AuditForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="case-stage">Текущий этап</Label>
+            <Label htmlFor="case-stage" className="text-base font-semibold text-foreground">
+              Текущий этап
+            </Label>
             <Select value={stage} onValueChange={(v) => setStage(v as CaseStage)}>
-              <SelectTrigger id="case-stage" className="bg-background">
+              <SelectTrigger id="case-stage" className="h-12 bg-background px-4 text-base">
                 <SelectValue placeholder="Выберите стадию дела" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="not_scheduled">Суд ещё не назначен</SelectItem>
-                <SelectItem value="magistrate">Мировой суд</SelectItem>
-                <SelectItem value="district">Районный суд</SelectItem>
+                <SelectItem value="not_scheduled" className="text-base">
+                  Суд ещё не назначен
+                </SelectItem>
+                <SelectItem value="magistrate" className="text-base">
+                  Мировой суд
+                </SelectItem>
+                <SelectItem value="district" className="text-base">
+                  Районный суд
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="case-details">Краткое описание ситуации</Label>
+            <Label htmlFor="case-details" className="text-base font-semibold text-foreground">
+              Краткое описание ситуации
+            </Label>
             <Textarea
               id="case-details"
               rows={4}
               value={details}
               onChange={(e) => setDetails(e.target.value)}
               placeholder="Были ли понятые или видеозапись, дули ли в трубку на месте, заявлялись ли ходатайства..."
-              className="bg-background"
+              className="bg-background p-4 text-base"
             />
           </div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label htmlFor="file-upload">Материалы дела (фото / PDF)</Label>
-              <span className="font-mono text-xs text-muted-foreground">
+              <Label htmlFor="file-upload" className="text-base font-semibold text-foreground">
+                Материалы дела (фото / PDF)
+              </Label>
+              <span className="font-mono text-sm font-medium text-muted-foreground">
                 {files.length} / {MAX_FILES} файлов
               </span>
             </div>
@@ -183,9 +201,9 @@ export function AuditForm() {
               variant="outline"
               onClick={() => fileInputRef.current?.click()}
               disabled={files.length >= MAX_FILES}
-              className="w-full border-dashed bg-background py-6 text-sm text-muted-foreground hover:border-primary hover:text-foreground"
+              className="h-14 w-full border-2 border-dashed border-input bg-background text-base font-semibold text-foreground hover:border-primary hover:bg-accent/40"
             >
-              <Upload className="mr-2 h-4 w-4 text-primary" />
+              <Upload className="mr-2.5 h-5 w-5 text-primary" />
               Загрузить фото или PDF (до {MAX_FILES} файлов)
             </Button>
 
@@ -194,10 +212,10 @@ export function AuditForm() {
                 {files.map((file, index) => (
                   <li
                     key={`${file.name}-${index}`}
-                    className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3.5 py-2.5 text-sm"
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      <FileText className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      <FileText className="h-4 w-4 shrink-0 text-primary" />
                       <span className="truncate">{file.name}</span>
                     </span>
                     <button
@@ -206,7 +224,7 @@ export function AuditForm() {
                       aria-label={`Удалить ${file.name}`}
                       className="text-muted-foreground hover:text-destructive"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-4 w-4" />
                     </button>
                   </li>
                 ))}
@@ -215,12 +233,12 @@ export function AuditForm() {
           </div>
 
           {error && (
-            <p role="alert" className="text-sm font-medium text-destructive">
+            <p role="alert" className="text-base font-semibold text-destructive">
               {error}
             </p>
           )}
 
-          <Button type="submit" size="lg" className="w-full font-semibold sm:w-auto">
+          <Button type="submit" size="lg" className="btn-cta h-13 w-full px-8 text-base font-bold sm:w-auto">
             Отправить на проверку
           </Button>
         </form>
@@ -232,8 +250,8 @@ export function AuditForm() {
             <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-primary">
               <CheckCircle2 className="h-5 w-5" />
             </div>
-            <DialogTitle className="text-xl">Заявка принята</DialogTitle>
-            <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
+            <DialogTitle className="text-2xl font-bold">Заявка принята</DialogTitle>
+            <DialogDescription className="text-base leading-relaxed text-muted-foreground">
               Анкета по протоколу от{" "}
               <span className="font-mono text-foreground">
                 {protocolDate ? format(protocolDate, "dd.MM.yyyy") : "—"}
@@ -243,7 +261,7 @@ export function AuditForm() {
             </DialogDescription>
           </DialogHeader>
           <div className="mt-2 flex flex-col gap-2">
-            <Button asChild size="lg" className="w-full font-semibold">
+            <Button asChild size="lg" className="btn-cta h-12 w-full text-base font-bold">
               <a href={TELEGRAM_CHAT_URL} target="_blank" rel="noopener noreferrer">
                 Перейти в Telegram-чат с автором
                 <ExternalLink className="ml-2 h-4 w-4" />
@@ -253,7 +271,7 @@ export function AuditForm() {
               type="button"
               variant="ghost"
               onClick={() => setSubmitted(false)}
-              className="w-full text-muted-foreground"
+              className="h-11 w-full text-base text-muted-foreground"
             >
               Закрыть
             </Button>

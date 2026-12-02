@@ -51,25 +51,25 @@ function Index() {
       {/* 1. Hero */}
       <header className="relative overflow-hidden border-b border-border">
         <div className="mx-auto max-w-4xl px-5 py-20 md:py-28">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
+          <p className="font-mono text-sm font-semibold uppercase tracking-[0.16em] text-primary">
             Процессуальная аналитика • ч. 1 ст. 12.26 КоАП РФ
           </p>
-          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-5xl">
             Ручной процессуальный аудит материалов дела по ч. 1 ст. 12.26 КоАП РФ
           </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
             Поиск несостыковок в таймингах, нарушений регламента МВД и оснований для затягивания
             процесса или прекращения дела. Без обещаний «100% вернём права» — только сухие факты по
             вашим протоколам.
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <Button asChild size="lg" className="font-semibold">
+          <div className="mt-10 flex flex-wrap items-center gap-5">
+            <Button asChild size="lg" className="btn-cta h-13 px-8 text-base font-bold">
               <a href="#audit-form">
                 Отправить дело на аудит
-                <ArrowDown className="ml-2 h-4 w-4" />
+                <ArrowDown className="ml-2 h-5 w-5" />
               </a>
             </Button>
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="rounded-md border border-border bg-card px-4 py-2.5 font-mono text-sm font-medium text-foreground">
               Срок разбора — 24 часа • 5 000 ₽
             </span>
           </div>
@@ -80,25 +80,27 @@ function Index() {
         {/* 2. Личный кейс */}
         <section id="case" className="py-16 md:py-20">
           <div className="mx-auto max-w-4xl px-5">
-            <p className="font-mono text-xs uppercase tracking-widest text-primary">Личный кейс</p>
+            <p className="font-mono text-sm font-semibold uppercase tracking-widest text-primary">
+              Личный кейс
+            </p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
               Почему я в этом разбираюсь
             </h2>
             <div className="mt-6 rounded-lg border border-border bg-card p-6 md:p-8">
               <div className="border-l-2 border-primary pl-5">
-                <p className="text-base leading-relaxed text-foreground/95 sm:text-lg">
+                <p className="text-lg leading-relaxed text-foreground sm:text-xl">
                   «Я не потоковая юрфирма с колл-центром. Сейчас у меня самого идёт процесс по
                   12.26. Я досконально изучил регламент, нашёл процессуальные зацепки и смог
                   затянуть рассмотрение в мировом суде уже на 6 месяцев. Знаю, на какие мелочи в
                   рапортах и актах закрывают глаза обычные юристы».
                 </p>
               </div>
-              <div className="mt-6 flex flex-wrap gap-6 border-t border-border pt-5 font-mono text-xs text-muted-foreground">
+              <div className="mt-6 flex flex-wrap gap-6 border-t border-border pt-5 font-mono text-sm font-medium text-muted-foreground">
                 <span className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-primary" />6 месяцев в мировом суде по своему делу
+                  <Clock className="h-5 w-5 text-primary" />6 месяцев в мировом суде по своему делу
                 </span>
                 <span className="flex items-center gap-2">
-                  <FileCheck2 className="h-4 w-4 text-primary" />
+                  <FileCheck2 className="h-5 w-5 text-primary" />
                   Ручная сверка каждого протокола до минуты
                 </span>
               </div>
@@ -115,7 +117,7 @@ function Index() {
         {/* 5. Как проходит аудит и стоимость */}
         <section id="pricing" className="border-t border-border py-16 md:py-20">
           <div className="mx-auto max-w-4xl px-5">
-            <p className="font-mono text-xs uppercase tracking-widest text-primary">
+            <p className="font-mono text-sm font-semibold uppercase tracking-widest text-primary">
               Порядок работы и тариф
             </p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -124,28 +126,30 @@ function Index() {
 
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {AUDIT_STEPS.map((step) => (
-                <div key={step.num} className="rounded-lg border border-border bg-card p-5">
-                  <div className="font-mono text-xs font-semibold text-primary">ШАГ {step.num}</div>
-                  <h3 className="mt-2 text-base font-semibold text-foreground">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                <div key={step.num} className="rounded-lg border border-border bg-card p-6">
+                  <div className="font-mono text-sm font-semibold text-primary">ШАГ {step.num}</div>
+                  <h3 className="mt-2 text-lg font-bold text-foreground">{step.title}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+                    {step.text}
+                  </p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-6 flex flex-col justify-between gap-6 rounded-lg border border-primary/40 bg-card p-6 sm:flex-row sm:items-center md:p-8">
+            <div className="mt-6 flex flex-col justify-between gap-6 rounded-lg border-2 border-primary/60 bg-card p-6 sm:flex-row sm:items-center md:p-8">
               <div>
-                <div className="font-mono text-xs uppercase tracking-wider text-primary">
+                <div className="font-mono text-sm font-semibold uppercase tracking-wider text-primary">
                   Фиксированная стоимость
                 </div>
-                <div className="mt-1 text-xl font-bold text-foreground sm:text-2xl">
+                <div className="mt-1.5 text-2xl font-extrabold text-foreground sm:text-3xl">
                   Полный аудит материалов дела — <span className="text-primary">5 000 ₽</span>
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-2 text-base text-muted-foreground">
                   PDF-карта всех найденных нарушений + готовые шаблоны ходатайств для суда за 24
                   часа.
                 </p>
               </div>
-              <Button asChild size="lg" className="shrink-0 font-semibold">
+              <Button asChild size="lg" className="btn-cta h-13 shrink-0 px-8 text-base font-bold">
                 <a href="#audit-form">Заказать аудит</a>
               </Button>
             </div>
@@ -158,8 +162,8 @@ function Index() {
 
       {/* 7. Футер */}
       <footer className="border-t border-border bg-card/50 py-10">
-        <div className="mx-auto flex max-w-4xl items-start gap-3 px-5 text-xs leading-relaxed text-muted-foreground">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <div className="mx-auto flex max-w-4xl items-start gap-3 px-5 text-sm leading-relaxed text-muted-foreground">
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <p>
             Услуги носят информационно-аналитический характер (технический и процессуальный анализ
             документов) и не являются адвокатской деятельностью.
