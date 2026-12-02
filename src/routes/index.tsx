@@ -1,23 +1,171 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowDown, Clock, FileCheck2, ShieldAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { StatuteCalculator } from "@/components/StatuteCalculator";
+import { DocumentChecklist } from "@/components/DocumentChecklist";
+import { AuditForm } from "@/components/AuditForm";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Ручной процессуальный аудит по ч. 1 ст. 12.26 КоАП РФ" },
+      {
+        name: "description",
+        content:
+          "Поиск несостыковок в таймингах, нарушений регламента МВД и оснований для затягивания процесса или прекращения дела по ч. 1 ст. 12.26 КоАП РФ.",
+      },
+      { property: "og:title", content: "Ручной процессуальный аудит по ч. 1 ст. 12.26 КоАП РФ" },
+      {
+        property: "og:description",
+        content:
+          "Только сухие факты по вашим протоколам: калькулятор срока давности ст. 4.5 КоАП РФ, чек-лист документов и ручной аудит за 24 часа.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const AUDIT_STEPS = [
+  {
+    num: "01",
+    title: "Передача материалов",
+    text: "Заполняете анкету и прикрепляете фото материалов дела.",
+  },
+  {
+    num: "02",
+    title: "Ручная сверка за 24 часа",
+    text: "Я вручную сверяю все документы, тайминги и соблюдение регламента МВД (срок 24 часа).",
+  },
+  {
+    num: "03",
+    title: "Карта нарушений и шаблоны",
+    text: "Вы получаете PDF-карту нарушений и готовые шаблоны ходатайств для суда.",
+  },
+];
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background text-foreground">
+      {/* 1. Hero */}
+      <header className="relative overflow-hidden border-b border-border">
+        <div className="mx-auto max-w-4xl px-5 py-20 md:py-28">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
+            Процессуальная аналитика • ч. 1 ст. 12.26 КоАП РФ
+          </p>
+          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            Ручной процессуальный аудит материалов дела по ч. 1 ст. 12.26 КоАП РФ
+          </h1>
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Поиск несостыковок в таймингах, нарушений регламента МВД и оснований для затягивания
+            процесса или прекращения дела. Без обещаний «100% вернём права» — только сухие факты по
+            вашим протоколам.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-4">
+            <Button asChild size="lg" className="font-semibold">
+              <a href="#audit-form">
+                Отправить дело на аудит
+                <ArrowDown className="ml-2 h-4 w-4" />
+              </a>
+            </Button>
+            <span className="font-mono text-xs text-muted-foreground">
+              Срок разбора — 24 часа • 5 000 ₽
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        {/* 2. Личный кейс */}
+        <section id="case" className="py-16 md:py-20">
+          <div className="mx-auto max-w-4xl px-5">
+            <p className="font-mono text-xs uppercase tracking-widest text-primary">Личный кейс</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+              Почему я в этом разбираюсь
+            </h2>
+            <div className="mt-6 rounded-lg border border-border bg-card p-6 md:p-8">
+              <div className="border-l-2 border-primary pl-5">
+                <p className="text-base leading-relaxed text-foreground/95 sm:text-lg">
+                  «Я не потоковая юрфирма с колл-центром. Сейчас у меня самого идёт процесс по
+                  12.26. Я досконально изучил регламент, нашёл процессуальные зацепки и смог
+                  затянуть рассмотрение в мировом суде уже на 6 месяцев. Знаю, на какие мелочи в
+                  рапортах и актах закрывают глаза обычные юристы».
+                </p>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-6 border-t border-border pt-5 font-mono text-xs text-muted-foreground">
+                <span className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-primary" />6 месяцев в мировом суде по своему делу
+                </span>
+                <span className="flex items-center gap-2">
+                  <FileCheck2 className="h-4 w-4 text-primary" />
+                  Ручная сверка каждого протокола до минуты
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Калькулятор срока давности */}
+        <StatuteCalculator />
+
+        {/* 4. Чек-лист документов */}
+        <DocumentChecklist />
+
+        {/* 5. Как проходит аудит и стоимость */}
+        <section id="pricing" className="border-t border-border py-16 md:py-20">
+          <div className="mx-auto max-w-4xl px-5">
+            <p className="font-mono text-xs uppercase tracking-widest text-primary">
+              Порядок работы и тариф
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+              Как проходит аудит и стоимость
+            </h2>
+
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {AUDIT_STEPS.map((step) => (
+                <div key={step.num} className="rounded-lg border border-border bg-card p-5">
+                  <div className="font-mono text-xs font-semibold text-primary">ШАГ {step.num}</div>
+                  <h3 className="mt-2 text-base font-semibold text-foreground">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 flex flex-col justify-between gap-6 rounded-lg border border-primary/40 bg-card p-6 sm:flex-row sm:items-center md:p-8">
+              <div>
+                <div className="font-mono text-xs uppercase tracking-wider text-primary">
+                  Фиксированная стоимость
+                </div>
+                <div className="mt-1 text-xl font-bold text-foreground sm:text-2xl">
+                  Полный аудит материалов дела — <span className="text-primary">5 000 ₽</span>
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  PDF-карта всех найденных нарушений + готовые шаблоны ходатайств для суда за 24
+                  часа.
+                </p>
+              </div>
+              <Button asChild size="lg" className="shrink-0 font-semibold">
+                <a href="#audit-form">Заказать аудит</a>
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Форма пре-скрининга */}
+        <AuditForm />
+      </main>
+
+      {/* 7. Футер */}
+      <footer className="border-t border-border bg-card/50 py-10">
+        <div className="mx-auto flex max-w-4xl items-start gap-3 px-5 text-xs leading-relaxed text-muted-foreground">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <p>
+            Услуги носят информационно-аналитический характер (технический и процессуальный анализ
+            документов) и не являются адвокатской деятельностью.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

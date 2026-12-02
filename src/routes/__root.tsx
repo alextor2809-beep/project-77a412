@@ -81,16 +81,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Процессуальный аудит по ч. 1 ст. 12.26 КоАП РФ" },
+      {
+        name: "description",
+        content:
+          "Ручной процессуальный аудит материалов дела по ч. 1 ст. 12.26 КоАП РФ: проверка таймингов, регламента МВД и оснований для прекращения дела.",
+      },
+      { property: "og:title", content: "Процессуальный аудит по ч. 1 ст. 12.26 КоАП РФ" },
+      {
+        property: "og:description",
+        content:
+          "Ручной процессуальный аудит материалов дела по ч. 1 ст. 12.26 КоАП РФ: только сухие факты по вашим протоколам.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -106,7 +118,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ru">
       <head>
         <HeadContent />
       </head>

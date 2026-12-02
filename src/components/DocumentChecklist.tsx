@@ -1,0 +1,170 @@
+import * as React from "react";
+import { CheckSquare, ChevronDown, Square } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface ChecklistItem {
+  id: string;
+  title: string;
+  summary: string;
+  auditFocus: string;
+}
+
+const DOCUMENTS: ChecklistItem[] = [
+  {
+    id: "removal",
+    title: "Протокол об отстранении от управления",
+    summary: "Первичный документ, фиксирующий момент начала процессуальных действий.",
+    auditFocus:
+      "Проверяется точное время составления до минуты (должно предшествовать освидетельствованию), основания отстранения, подписи двух понятых либо отметка о видеозаписи.",
+  },
+  {
+    id: "on-site-act",
+    title: "Акт освидетельствования на месте + чек алкотестера",
+    summary: "Фиксирует результат продувки на месте либо отказ от неё.",
+    auditFocus:
+      "Сверяется заводской номер прибора и дата поверки, совпадение времени на бумажном чеке и в акте, наличие подписи понятых или непрерывной видеозаписи.",
+  },
+  {
+    id: "referral",
+    title: "Протокол о направлении на МОСО",
+    summary: "Ключевой документ для квалификации по ч. 1 ст. 12.26 КоАП РФ.",
+    auditFocus:
+      "Проверяется хронология (после отстранения и освидетельствования на месте), конкретное основание направления, формулировка отказа, разъяснение ст. 51 Конституции и ст. 25.1 КоАП РФ.",
+  },
+  {
+    id: "moso-act",
+    title: "Акт МОСО",
+    summary: "Медицинский акт (если доставляли в медучреждение).",
+    auditFocus:
+      "Проверяется лицензия медорганизации, соблюдение порядка проведения освидетельствования (Приказ Минздрава № 933н), фиксация отказа врачом и время заполнения.",
+  },
+  {
+    id: "reports",
+    title: "Рапорты инспекторов",
+    summary: "Служебные рапорты сотрудников ДПС, приобщённые к делу.",
+    auditFocus:
+      "Выявляются противоречия в обстоятельствах остановки, времени и последовательности действий между рапортом, протоколами и видеозаписью.",
+  },
+  {
+    id: "court-rulings",
+    title: "Определения суда",
+    summary: "Определения о принятии дела, возвращении, переносе или назначении заседаний.",
+    auditFocus:
+      "Проверяется подсудность, соблюдение сроков извещения, законность приостановления срока давности при пересылке и процессуальные ошибки на стадии подготовки.",
+  },
+  {
+    id: "video",
+    title: "Видеозапись с регистратора / нагрудной камеры",
+    summary: "Диск или флешка в материалах дела, заменяющие понятых.",
+    auditFocus:
+      "Проверяется непрерывность записи, читаемость и слышимость разъяснения прав, факт предложения пройти МОСО и соответствие времени на видео времени в протоколах.",
+  },
+];
+
+export function DocumentChecklist() {
+  const [expandedId, setExpandedId] = React.useState<string | null>("removal");
+  const [checkedIds, setCheckedIds] = React.useState<Record<string, boolean>>({});
+
+  const toggleCheck = (id: string, event: React.MouseEvent) => {
+    event.stopPropagation();
+    setCheckedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const checkedCount = Object.values(checkedIds).filter(Boolean).length;
+
+  return (
+    <section id="checklist" className="border-t border-border py-16 md:py-20">
+      <div className="mx-auto max-w-4xl px-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-primary">
+              Ознакомление с делом
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+              Что нужно сфотографировать в суде
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+              Нажмите на любой документ, чтобы увидеть, какие именно нарушения и несостыковки в нём
+              проверяются.
+            </p>
+          </div>
+          <div className="font-mono text-xs text-muted-foreground">
+            Отмечено: <span className="text-foreground">{checkedCount}</span> / {DOCUMENTS.length}
+          </div>
+        </div>
+
+        <div className="mt-8 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+          {DOCUMENTS.map((doc, index) => {
+            const isOpen = expandedId === doc.id;
+            const isChecked = Boolean(checkedIds[doc.id]);
+            return (
+              <div key={doc.id}>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={isOpen}
+                  onClick={() => setExpandedId(isOpen ? null : doc.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setExpandedId(isOpen ? null : doc.id);
+                    }
+                  }}
+                  className="flex w-full cursor-pointer items-start gap-4 px-5 py-4 text-left transition-colors hover:bg-accent/50"
+                >
+                  <button
+                    type="button"
+                    onClick={(e) => toggleCheck(doc.id, e)}
+                    aria-label={`Отметить «${doc.title}»`}
+                    className="mt-0.5 shrink-0 text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    {isChecked ? (
+                      <CheckSquare className="h-5 w-5 text-primary" />
+                    ) : (
+                      <Square className="h-5 w-5" />
+                    )}
+                  </button>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-mono text-xs text-muted-foreground">
+                        0{index + 1}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-semibold text-foreground",
+                          isChecked && "text-muted-foreground line-through",
+                        )}
+                      >
+                        {doc.title}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-muted-foreground">{doc.summary}</p>
+                  </div>
+
+                  <ChevronDown
+                    className={cn(
+                      "mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                      isOpen && "rotate-180 text-primary",
+                    )}
+                  />
+                </div>
+
+                {isOpen && (
+                  <div className="border-t border-border/60 bg-background/60 px-5 py-4 pl-14">
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                      Что проверяется при аудите
+                    </div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-foreground/90">
+                      {doc.auditFocus}
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
