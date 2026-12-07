@@ -81,17 +81,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Процессуальный аудит по ч. 1 ст. 12.26 КоАП РФ" },
+      { title: "Анти-Шаблон 12.26 — конструктор защиты" },
       {
         name: "description",
         content:
-          "Ручной процессуальный аудит материалов дела по ч. 1 ст. 12.26 КоАП РФ: проверка таймингов, регламента МВД и оснований для прекращения дела.",
+          "Экспресс-аудит обстоятельств и подготовка процессуальных документов по ст. 12.26 КоАП РФ.",
       },
-      { property: "og:title", content: "Процессуальный аудит по ч. 1 ст. 12.26 КоАП РФ" },
+      { property: "og:title", content: "Анти-Шаблон 12.26 — конструктор защиты" },
       {
         property: "og:description",
         content:
-          "Ручной процессуальный аудит материалов дела по ч. 1 ст. 12.26 КоАП РФ: только сухие факты по вашим протоколам.",
+          "Честные инструменты проверки и подготовки ходатайств без гарантии судебного результата.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

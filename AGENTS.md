@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App architecture
+- Keep the public single-page workspace in the index route; audit, document builder and private intake are focused components because the user requests in-page navigation and modals.
+- Keep audit rules and document generation in browser-safe pure modules with concrete tests; document fields never leave the browser.
+- Public intake is a validated, write-only server function; private files and requests have no visitor read policies, because legal materials are sensitive.
+- Extended documents expose only a labelled demo until real payment-backed access is implemented; never trust local browser flags for paid access.
