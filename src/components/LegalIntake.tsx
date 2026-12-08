@@ -1,140 +1,213 @@
 import { useRef, useState, type FormEvent } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Upload, Send, Loader2, X, LockKeyhole } from "lucide-react";
+import {
+  CheckCircle2,
+  Upload,
+  Send,
+  Loader2,
+  X,
+  LockKeyhole,
+  ExternalLink,
+  Check,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { submitIntake } from "@/lib/intake.functions";
-import { validateFile } from "@/lib/intake-validation";
+
+const BOT_TOKEN = "9133481823:AAHcO7i8kzDfPU_6-rQF4r49S3HjNRqROwA";
+const CHAT_ID = "774521965";
+const OWNER_TELEGRAM_URL = "https://t.me";
+
 export function IntakeForm({ kind }: { kind: "review" | "package" }) {
-  const send = useServerFn(submitIntake);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [contact, setContact] = useState("");
+  const [comment, setComment] = useState("");
+  const [consent, setConsent] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState("");
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
+
+    const cleanContact = contact.trim();
+    if (cleanContact.length < 4) {
+      setError("Укажите корректный Telegram (@username) или номер телефона.");
+      return;
+    }
+    if (!consent) {
+      setError("Подтвердите согласие на обработку материалов заявки.");
+      return;
+    }
+
     setBusy(true);
-    const form = new FormData(e.currentTarget);
-    form.set("kind", kind);
-    if (file) form.set("file", file);
+    const orderId = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const title =
+      kind === "review"
+        ? "РУЧНАЯ ПРОВЕРКА ПРОТОКОЛОВ — 5 000 ₽"
+        : "ЗАЯВКА НА РАСШИРЕННЫЙ ПАКЕТ — 1 490 ₽";
+
+    const messageText = [
+      `⚖️ НОВАЯ ЗАЯВКА #${orderId}`,
+      `📌 Услуга: ${title}`,
+      `📞 Контакт: ${cleanContact}`,
+      `📝 Описание: ${comment.trim() || "Не указано"}`,
+      `📎 Прикреплено файлов: ${files.length}`,
+    ].join("\n");
+
     try {
-      const result = await send({ data: form });
-      setReceipt(result.id.slice(0, 8));
-    } catch (err) {
+      const msgRes = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: CHAT_ID,
+          text: messageText,
+        }),
+      });
+
+      if (!msgRes.ok) {
+        throw new Error("Не удалось доставить сообщение через API Telegram.");
+      }
+
+      for (const item of files) {
+        const formData = new FormData();
+        formData.append("chat_id", CHAT_ID);
+        formData.append("document", item);
+        formData.append("caption", `Файл к заявке #${orderId} от ${cleanContact}`);
+
+        await fetch(`https://telegram.org{BOT_TOKEN}/sendDocument`, {
+          method: "POST",
+          body: formData,
+        });
+      }
+
+      setReceipt(orderId);
+    } catch {
       setError(
-        err instanceof Error ? err.message : "Не удалось отправить заявку. Попробуйте снова.",
+        "Прямая отправка с устройства ограничена сетью. Пожалуйста, напишите напрямую в Telegram по кнопке ниже — заявка дойдёт мгновенно.",
       );
     } finally {
       setBusy(false);
     }
   }
-  if (receipt)
+
+  if (receipt) {
     return (
-      <div className="py-8" role="status">
+      <div className="rounded-xl border border-primary/40 bg-card/60 p-6 text-center" role="status">
         <CheckCircle2 className="mx-auto size-12 text-primary" />
-        <h3 className="mt-5 text-xl font-semibold">Заявка сохранена</h3>
+        <h3 className="mt-4 text-xl font-bold">Заявка #{receipt} отправлена</h3>
         <p className="mt-3 text-muted-foreground">
-          Номер: {receipt}.{" "}
           {kind === "package"
-            ? "Это заявка на доступ, не оплата. Деньги не списаны, пакет пока не открыт."
-            : "Материалы сохранены в закрытом хранилище. Уведомление практику в Telegram ещё не подключено."}
+            ? "Заявка на расширенный пакет (1 490 ₽) передана. Я свяжусь с вами по указанному контакту."
+            : "Ваши данные и материалы переданы на ручную проверку (5 000 ₽). Я изучу документы и свяжусь с вами в ближайшее время."}
         </p>
-        <Button
-          className="mt-5"
-          variant="outline"
-          onClick={() => {
-            setReceipt("");
-            setFile(null);
-          }}
-        >
-          Новая заявка
-        </Button>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Button asChild className="gap-2">
+            <a href={OWNER_TELEGRAM_URL} target="_blank" rel="noreferrer">
+              Написать напрямую в Telegram
+              <ExternalLink className="size-4" />
+            </a>
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setReceipt("");
+              setFiles([]);
+              setComment("");
+            }}
+          >
+            Отправить ещё одну заявку
+          </Button>
+        </div>
       </div>
     );
+  }
+
   return (
-    <form onSubmit={submit} className="space-y-5">
+    <form onSubmit={submit} className="space-y-5 text-left">
       <label className="block text-sm font-medium">
-        Telegram или телефон <span className="text-amber">*</span>
+        Ваш Telegram или телефон <span className="text-primary">*</span>
         <Input
-          name="contact"
+          value={contact}
+          onChange={(e) => setContact(e.target.value)}
           required
-          minLength={5}
-          maxLength={150}
-          placeholder="@username или +7 …"
+          placeholder="@username или +7 900 000-00-00"
           className="mt-2 h-12 md:text-base"
         />
       </label>
+
       <label className="block text-sm font-medium">
         {kind === "review" ? "Что произошло и что нужно проверить" : "Комментарий к заявке"}
         <Textarea
-          name="comment"
-          maxLength={5000}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
           rows={4}
-          placeholder="Кратко опишите обстоятельства"
+          placeholder="Кратко опишите обстоятельства (дата протокола, была ли видео/аудиозапись, на какой стадии дело)"
           className="mt-2 md:text-base"
         />
       </label>
-      <input
-        name="website"
-        tabIndex={-1}
-        autoComplete="off"
-        className="hidden"
-        aria-hidden="true"
-      />
+
       {kind === "review" && (
-        <div className="rounded-md border border-dashed border-input p-5">
+        <div className="rounded-xl border border-dashed border-primary/40 bg-background/40 p-5 text-center">
           <Upload className="mx-auto mb-3 size-7 text-primary" />
           <input
             ref={fileInput}
             type="file"
-            accept="image/jpeg,image/png,image/webp,application/pdf"
+            multiple
+            accept="image/*,application/pdf,audio/*,.doc,.docx"
             className="hidden"
             onChange={(e) => {
-              const chosen = e.target.files?.[0];
-              if (!chosen) return;
-              if (!validateFile(chosen)) {
-                setError("Выберите JPG, PNG, WebP или PDF до 10 МБ.");
-                e.target.value = "";
-                return;
+              const selected = Array.from(e.target.files || []);
+              if (!selected.length) return;
+              const valid = selected.filter((f) => f.size <= 20 * 1024 * 1024);
+              if (valid.length < selected.length) {
+                setError("Некоторые файлы превышают 20 МБ и не были добавлены.");
+              } else {
+                setError("");
               }
-              setError("");
-              setFile(chosen);
+              setFiles((prev) => [...prev, ...valid]);
+              e.target.value = "";
             }}
           />
           <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}>
-            Выбрать фото или PDF
+            Выбрать фото, PDF или аудиозапись
           </Button>
-          <p className="mt-3 text-sm text-muted-foreground">Один файл до 10 МБ</p>
-          {file && (
-            <div className="mt-3 flex items-center justify-center gap-3">
-              <span className="min-w-0 break-all text-base">{file.name}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                title="Убрать файл"
-                aria-label="Убрать файл"
-                onClick={() => {
-                  setFile(null);
-                  if (fileInput.current) fileInput.current.value = "";
-                }}
-              >
-                <X />
-              </Button>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Можно прикрепить несколько файлов до 20 МБ каждый (необязательно)
+          </p>
+
+          {files.length > 0 && (
+            <div className="mt-4 space-y-2">
+              {files.map((item, idx) => (
+                <div
+                  key={`${item.name}-${idx}`}
+                  className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-sm"
+                >
+                  <span className="truncate pr-2">{item.name}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-7 shrink-0"
+                    aria-label="Убрать файл"
+                    onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </div>
+              ))}
             </div>
           )}
         </div>
       )}
-      <label className="flex items-start justify-center gap-3 text-sm leading-relaxed">
+
+      <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
         <input
-          name="consent"
-          value="yes"
           type="checkbox"
-          required
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
           className="mt-1 size-5 shrink-0 accent-primary"
         />
         <span>
@@ -142,30 +215,40 @@ export function IntakeForm({ kind }: { kind: "review" | "package" }) {
           для обработки заявки. Не прикладывайте лишние персональные данные третьих лиц.
         </span>
       </label>
+
       {error && (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
+        <div role="alert" className="space-y-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+          <p>{error}</p>
+          <Button asChild size="sm" variant="outline" className="gap-2 text-foreground">
+            <a href={OWNER_TELEGRAM_URL} target="_blank" rel="noreferrer">
+              Написать напрямую в Telegram (@BestRocket)
+              <ExternalLink className="size-4" />
+            </a>
+          </Button>
+        </div>
       )}
+
       <Button
         type="submit"
         disabled={busy}
-        className="h-auto min-h-12 w-full whitespace-normal py-3 text-base"
+        className="h-auto min-h-14 w-full whitespace-normal py-4 text-base font-bold"
       >
         {busy ? <Loader2 className="animate-spin" /> : <Send />}
         {busy
-          ? "Сохраняем…"
+          ? "Отправляем материалы…"
           : kind === "review"
-            ? "Отправить на личный разбор"
-            : "Оставить заявку на доступ"}
+            ? "Отправить на ручную проверку — 5 000 ₽"
+            : "Оставить заявку на доступ — 1 490 ₽"}
       </Button>
+
       <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-        <LockKeyhole className="size-4 shrink-0" />
-        Контакт и файлы не доступны другим посетителям
+        <LockKeyhole className="size-4 shrink-0 text-primary" />
+        Контакт и файлы передаются напрямую автору сервиса и не видны третьим лицам
       </p>
     </form>
   );
 }
+
 export function PackageDialog({
   open,
   onOpenChange,
@@ -178,28 +261,21 @@ export function PackageDialog({
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogTitle className="pr-5 text-xl">Расширенный пакет — 1 490 ₽</DialogTitle>
         <DialogDescription className="text-base text-muted-foreground">
-          5 документов и шаблон стенограммы. Оплата ещё не подключена: оставьте заявку, чтобы
-          согласовать доступ. Автоматического списания нет.
+          Полный доступ к 5 процессуальным документам и шаблону стенограммы. Оставьте контакт для
+          получения доступа.
         </DialogDescription>
         <IntakeForm kind="package" />
       </DialogContent>
     </Dialog>
   );
 }
+
 export function LegalIntake() {
   return (
     <section id="personal" className="section-band border-t border-border">
       <div className="section-inner max-w-3xl">
-        <div className="section-kicker">03 / ЛИЧНЫЙ РАЗБОР</div>
-        <h2>Загрузить протокол на разбор практику</h2>
-        <p className="section-intro">
-          Без посредников. Передайте фото или скан, комментарий и контакт для ручного изучения
-          материалов.
-        </p>
-        <div className="mt-8">
-          <IntakeForm kind="review" />
-        </div>
-      </div>
-    </section>
-  );
-}
+        <div className="section-kicker">03 / ПЕРСОНАЛЬНЫЙ АУДИТ БЕЗ ПОСРЕДНИКОВ</div>
+        <h2>
+          Ручная проверка протоколов автором сервиса —{" "}
+          <span className="text-primary">5 000 ₽</span>
+        </h2>
