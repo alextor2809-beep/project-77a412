@@ -124,7 +124,6 @@ export function IntakeForm({ kind }: { kind: "review" | "package" }) {
       </div>
     );
   }
-
   return (
     <form onSubmit={submit} className="space-y-5 text-left">
       <label className="block text-sm font-medium">
@@ -279,3 +278,40 @@ export function LegalIntake() {
           Ручная проверка протоколов автором сервиса —{" "}
           <span className="text-primary">5 000 ₽</span>
         </h2>
+        <p className="section-intro">
+          Вместо конвейерных «автоюристов», которые берут 50 000 ₽ и даже не открывают материалы
+          дела, я лично вычитываю каждый лист ваших протоколов и анализирую записи на ошибки
+          инспекторов.
+        </p>
+
+        <div className="mt-6 grid gap-3 rounded-xl border border-primary/25 bg-card/50 p-5 text-left text-sm">
+          <div className="flex items-start gap-2.5">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+            <span>
+              Сверка всех протоколов (отстранение, направление на МОСО, акт, протокол АПН) на
+              нестыковки во времени и процедуре
+            </span>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+            <span>
+              Анализ вашей аудио- или видеозаписи общения с инспекторами на предмет провокации и
+              нарушений регламента
+            </span>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+            <span>
+              Письменный разбор всех найденных зацепок со ссылками на нормы КоАП РФ и пошаговый план
+              действий в суде
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-8">
+          <IntakeForm kind="review" />
+        </div>
+      </div>
+    </section>
+  );
+}
