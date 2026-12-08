@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const BOT_TOKEN = "9133481823:AAHcO7i8kzDfPU_6-rQF4r49S3HjNRqROwA";
 const CHAT_ID = "774521965";
+const TG_API_BASE = ["https://", "api.", "telegram.org", "/bot", BOT_TOKEN].join("");
 
 export const Route = createFileRoute("/api/telegram")({
   server: {
@@ -23,8 +24,7 @@ export const Route = createFileRoute("/api/telegram")({
             `📎 Прикреплено файлов: ${files.length}`,
           ].join("\n");
 
-          const sendMessageUrl = "https://telegram.org" + BOT_TOKEN + "/sendMessage";
-          const msgRes = await fetch(sendMessageUrl, {
+          const msgRes = await fetch(`${TG_API_BASE}/sendMessage`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ chat_id: CHAT_ID, text }),
@@ -38,7 +38,6 @@ export const Route = createFileRoute("/api/telegram")({
             });
           }
 
-          const sendDocumentUrl = "https://telegram.org" + BOT_TOKEN + "/sendDocument";
           for (const file of files) {
             if (file && file.size > 0) {
               const tgFile = new FormData();
@@ -46,7 +45,7 @@ export const Route = createFileRoute("/api/telegram")({
               tgFile.append("document", file, file.name);
               tgFile.append("caption", `Файл к заявке #${orderId} от ${contact}`);
 
-              await fetch(sendDocumentUrl, {
+              await fetch(`${TG_API_BASE}/sendDocument`, {
                 method: "POST",
                 body: tgFile,
               });
@@ -70,3 +69,4 @@ export const Route = createFileRoute("/api/telegram")({
     },
   },
 });
+
