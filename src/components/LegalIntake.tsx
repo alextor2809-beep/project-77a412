@@ -14,8 +14,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
-const BOT_TOKEN = "9133481823:AAHcO7i8kzDfPU_6-rQF4r49S3HjNRqROwA";
-const CHAT_ID = "774521965";
 const OWNER_TELEGRAM_URL = "https://t.me";
 
 export function IntakeForm({ kind }: { kind: "review" | "package" }) {
@@ -49,15 +47,7 @@ export function IntakeForm({ kind }: { kind: "review" | "package" }) {
         ? "РУЧНАЯ ПРОВЕРКА ПРОТОКОЛОВ — 5 000 ₽"
         : "ЗАЯВКА НА РАСШИРЕННЫЙ ПАКЕТ — 1 490 ₽";
 
-    const messageText = [
-      `⚖️ НОВАЯ ЗАЯВКА #${orderId}`,
-      `📌 Услуга: ${title}`,
-      `📞 Контакт: ${cleanContact}`,
-      `📝 Описание: ${comment.trim() || "Не указано"}`,
-      `📎 Прикреплено файлов: ${files.length}`,
-    ].join("\n");
-
-        try {
+    try {
       const payload = new FormData();
       payload.append("orderId", orderId);
       payload.append("title", title);
@@ -84,9 +74,9 @@ export function IntakeForm({ kind }: { kind: "review" | "package" }) {
     } finally {
       setBusy(false);
     }
+  }
 
-
- if (receipt) {
+  if (receipt) {
     return (
       <div className="rounded-xl border border-primary/40 bg-card/60 p-6 text-center" role="status">
         <CheckCircle2 className="mx-auto size-12 text-primary" />
