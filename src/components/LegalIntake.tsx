@@ -57,43 +57,36 @@ export function IntakeForm({ kind }: { kind: "review" | "package" }) {
       `📎 Прикреплено файлов: ${files.length}`,
     ].join("\n");
 
-    try {
-      const msgRes = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: CHAT_ID,
-          text: messageText,
-        }),
-      });
-
-      if (!msgRes.ok) {
-        throw new Error("Не удалось доставить сообщение через API Telegram.");
+        try {
+      const payload = new FormData();
+      payload.append("orderId", orderId);
+      payload.append("title", title);
+      payload.append("contact", cleanContact);
+      payload.append("comment", comment.trim());
+      for (const item of files) {
+        payload.append("files", item);
       }
 
-      for (const item of files) {
-        const formData = new FormData();
-        formData.append("chat_id", CHAT_ID);
-        formData.append("document", item);
-        formData.append("caption", `Файл к заявке #${orderId} от ${cleanContact}`);
+      const res = await fetch("/api/telegram", {
+        method: "POST",
+        body: payload,
+      });
 
-        await fetch(`https://telegram.org{BOT_TOKEN}/sendDocument`, {
-          method: "POST",
-          body: formData,
-        });
+      if (!res.ok) {
+        throw new Error("Ошибка отправки");
       }
 
       setReceipt(orderId);
     } catch {
       setError(
-        "Прямая отправка с устройства ограничена сетью. Пожалуйста, напишите напрямую в Telegram по кнопке ниже — заявка дойдёт мгновенно.",
+        "Не удалось отправить заявку автоматически. Пожалуйста, напишите напрямую в Telegram по кнопке ниже — заявка дойдёт мгновенно.",
       );
     } finally {
       setBusy(false);
     }
-  }
 
-  if (receipt) {
+
+ if (receipt) {
     return (
       <div className="rounded-xl border border-primary/40 bg-card/60 p-6 text-center" role="status">
         <CheckCircle2 className="mx-auto size-12 text-primary" />
