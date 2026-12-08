@@ -5,10 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { PackageDialog } from "./LegalIntake";
+import { CourtDocumentPreview } from "./CourtDocumentPreview";
 import {
   TEMPLATES,
   EMPTY_FIELDS,
-  buildDocument,
+  createCourtDocument,
+  previewDocument,
+  documentText,
   documentBlob,
   downloadBlob,
   isFreeTemplate,
@@ -39,9 +42,8 @@ export function DocumentBuilder({
       setFields((prev) => ({ ...prev, circumstances: selection.circumstances }));
   }, [selection]);
   const free = isFreeTemplate(template);
-  const text = buildDocument(template, fields, date);
-  const demo = `ДЕМО-ВЕРСИЯ — НЕ ДЛЯ ПОДАЧИ В СУД\n\n${text.split("\n").slice(0, 14).join("\n")}\n\n[Окончание документа доступно в расширенном пакете]\n\nШаблон стенограммы:\nТаймкод | Участник | Дословная реплика | Примечание`;
-  const displayText = free ? text : demo;
+  const document = previewDocument(createCourtDocument(template, fields, date), free);
+  const displayText = documentText(document);
   async function copy() {
     try {
       await navigator.clipboard.writeText(displayText);
@@ -58,7 +60,7 @@ export function DocumentBuilder({
     }
     setMessage("");
     downloadBlob(
-      documentBlob(displayText, format),
+      documentBlob(document, format),
       `${free ? "hodataistvo" : "demo"}-${template + 1}.${format}`,
     );
   }
@@ -160,9 +162,7 @@ export function DocumentBuilder({
           </span>
         </div>
         <div className="document-paper max-h-[640px] overflow-y-auto rounded-md p-5 md:p-8">
-          <pre className="whitespace-pre-wrap break-words font-serif text-base leading-relaxed">
-            {displayText}
-          </pre>
+          <CourtDocumentPreview document={document} />
         </div>
         {!free && (
           <div className="mt-5 border-y border-border py-5">

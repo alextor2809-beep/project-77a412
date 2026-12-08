@@ -16,24 +16,34 @@ import { Button } from "@/components/ui/button";
 import { ExpressAudit } from "@/components/ExpressAudit";
 import { DocumentBuilder, type BuilderSelection } from "@/components/DocumentBuilder";
 import { LegalIntake } from "@/components/LegalIntake";
+import { LegalFAQ } from "@/components/LegalFAQ";
+import { SERVICE_NAME, SERVICE_SUBTITLE, SITE_URL, SEO_TITLE, SEO_DESCRIPTION, SITE_SCHEMA } from "@/lib/site-content";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Анти-Шаблон 12.26 — Честный аудит протоколов и конструктор защиты" },
+      { title: SEO_TITLE },
       {
         name: "description",
         content:
-          "Экспресс-аудит по восьми процессуальным точкам и конструктор ходатайств по ст. 12.26 КоАП РФ. Два документа бесплатно, без обещаний возврата прав.",
+          SEO_DESCRIPTION,
       },
-      { property: "og:title", content: "Анти-Шаблон 12.26 — Честный аудит протоколов ГИБДД" },
+      { name: "keywords", content: "отказ от медосвидетельствования, ч. 1 ст. 12.26 КоАП РФ, как избежать лишения прав, образцы ходатайств в суд, аудит протокола ГИБДД" },
+      { property: "og:title", content: SEO_TITLE },
       {
         property: "og:description",
         content:
-          "Проверьте обстоятельства дела и подготовьте процессуальные документы. Бесплатный аудит, DOC и TXT, личный разбор материалов.",
+          SEO_DESCRIPTION,
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: SITE_URL },
+      { property: "og:site_name", content: SERVICE_NAME },
+      { property: "og:locale", content: "ru_RU" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: SEO_TITLE },
+      { name: "twitter:description", content: SEO_DESCRIPTION },
     ],
+    links: [{ rel: "canonical", href: SITE_URL }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(SITE_SCHEMA) }],
   }),
   component: Index,
 });
@@ -74,27 +84,27 @@ function Index() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
           <a
             href="#"
-            className="flex items-center gap-3 text-left"
-            aria-label="Анти-Шаблон 12.26 — в начало"
+            className="flex min-w-0 items-center gap-3 text-left"
+            aria-label={`${SERVICE_NAME} — в начало`}
           >
             <span className="brand-symbol">
               <Scale className="size-6" />
             </span>
-            <span className="font-display text-lg font-bold">
-              АНТИ-ШАБЛОН <span className="text-primary">12.26</span>
+            <span className="max-w-lg font-display text-base font-bold md:text-lg">
+              <span className="text-primary-glow">{SERVICE_NAME}</span>
               <span className="block text-sm font-normal text-muted-foreground">
-                Честный аудит. Осознанная защита.
+                {SERVICE_SUBTITLE}
               </span>
             </span>
           </a>
-          <nav aria-label="Основная навигация" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Основная навигация" className="hidden shrink-0 items-center gap-1 lg:flex">
             {navigation}
           </nav>
           <Button
             aria-label={menu ? "Закрыть меню" : "Открыть меню"}
             variant="outline"
             size="icon"
-            className="md:hidden"
+            className="shrink-0 lg:hidden"
             onClick={() => setMenu(!menu)}
           >
             {menu ? <X /> : <Menu />}
@@ -103,7 +113,7 @@ function Index() {
         {menu && (
           <nav
             aria-label="Мобильная навигация"
-            className="flex flex-col border-t border-border px-5 py-3 md:hidden"
+            className="flex flex-col border-t border-border px-5 py-3 lg:hidden"
           >
             {navigation}
           </nav>
@@ -116,17 +126,13 @@ function Index() {
               <span className="size-2 rounded-full bg-primary" />
               Независимые инструменты защиты · КоАП РФ
             </p>
-            <p className="mt-6 font-display text-2xl font-semibold text-foreground md:text-3xl">
-              Анти-Шаблон <span className="text-primary">12.26</span>
-            </p>
-            <h1 className="mx-auto mt-4 max-w-5xl text-3xl font-bold leading-tight md:text-4xl lg:text-5xl">
-              Честная проверка протоколов по ст. 12.26 КоАП РФ и конструктор ходатайств{" "}
-              <span className="text-primary">без сказок про «90% возврата прав»</span>
+            <h1 className="gold-heading mx-auto mt-6 max-w-4xl text-3xl font-bold leading-tight md:text-4xl lg:text-5xl">
+              {SERVICE_NAME}
             </h1>
+            <p className="mx-auto mt-5 max-w-3xl font-display text-xl font-semibold md:text-2xl">{SERVICE_SUBTITLE}</p>
             <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              Не платите 50 000 ₽ за пустые обещания. Проверьте документы на грубые процессуальные
-              ошибки и подготовьте ходатайства для суда. Ответы в анкете — повод изучить
-              доказательства, а не гарантия прекращения дела.
+              Проверьте документы по делу об отказе от медосвидетельствования и подготовьте ходатайства для суда.
+              Только факты и процессуальные основания — без обещаний «100% возврата прав».
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button
@@ -146,6 +152,9 @@ function Index() {
               >
                 <FileText />
                 Сразу составить ходатайство
+              </Button>
+              <Button asChild variant="outline" className="h-auto min-h-14 whitespace-normal px-6 py-4 text-base">
+                <a href="#personal"><ShieldCheck />Ручная проверка — 5 000 ₽</a>
               </Button>
             </div>
             <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
@@ -225,6 +234,7 @@ function Index() {
         <ExpressAudit onDocument={openDocument} />
         <DocumentBuilder selection={selection} expanded={expanded} onExpandedChange={setExpanded} />
         <LegalIntake />
+        <LegalFAQ />
       </main>
       <footer className="border-t border-border py-10">
         <div className="mx-auto max-w-4xl px-5">
@@ -235,7 +245,7 @@ function Index() {
             решение по делу принимает суд.
           </p>
           <p className="mt-6 text-sm text-muted-foreground">
-            Анти-Шаблон 12.26 · Честный аудит протоколов ГИБДД и конструктор защиты
+            {SERVICE_NAME} · {SERVICE_SUBTITLE}
           </p>
         </div>
       </footer>

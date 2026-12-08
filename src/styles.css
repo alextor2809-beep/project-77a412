@@ -34,28 +34,34 @@
   --color-paper: var(--paper);
   --color-paper-ink: var(--paper-ink);
   --color-overlay: var(--overlay);
+  --color-primary-glow: var(--primary-glow);
+  --color-primary-deep: var(--primary-deep);
 }
 :root,
 .dark {
   color-scheme: dark;
   --radius: 0.5rem;
-  --background: oklch(0.16 0.023 258);
-  --foreground: oklch(0.97 0.006 255);
-  --card: oklch(0.207 0.022 257);
-  --secondary: oklch(0.27 0.021 257);
-  --primary: oklch(0.77 0.115 167);
-  --primary-foreground: oklch(0.18 0.029 164);
-  --muted-foreground: oklch(0.79 0.016 255);
-  --accent: oklch(0.29 0.035 169);
-  --amber: oklch(0.81 0.119 78);
-  --border: oklch(0.37 0.023 257);
-  --input: oklch(0.45 0.028 257);
+  --background: oklch(0.142 0.005 285.8);
+  --foreground: oklch(0.97 0.004 90);
+  --card: oklch(0.205 0.005 286 / 80%);
+  --secondary: oklch(0.265 0.006 286);
+  --primary: oklch(0.76 0.14 90);
+  --primary-glow: oklch(0.92 0.08 96);
+  --primary-deep: oklch(0.63 0.115 86);
+  --primary-foreground: oklch(0.17 0.012 85);
+  --muted-foreground: oklch(0.81 0.009 90);
+  --accent: oklch(0.285 0.03 88);
+  --amber: var(--primary-glow);
+  --border: color-mix(in oklab, var(--primary) 30%, transparent);
+  --input: color-mix(in oklab, var(--primary) 48%, var(--background));
   --destructive: oklch(0.78 0.12 25);
   --paper: oklch(0.975 0.004 90);
   --paper-ink: oklch(0.24 0.012 256);
-  --overlay: oklch(0.09 0.01 258 / 85%);
-  --hero-surface: oklch(0.19 0.026 258);
-  --surface-shadow: 0 12px 35px oklch(0.09 0.01 258 / 25%);
+  --overlay: oklch(0.09 0.005 286 / 85%);
+  --hero-surface: oklch(0.18 0.006 286);
+  --gold-gradient: linear-gradient(110deg, var(--primary), var(--primary-glow) 48%, var(--primary-deep));
+  --surface-shadow: 0 12px 35px oklch(0.05 0.003 286 / 30%);
+  --gold-shadow: 0 4px 24px color-mix(in oklab, var(--primary) 18%, transparent);
 }
 @layer base {
   * {
@@ -117,6 +123,30 @@
 .hero-section {
   background: var(--hero-surface);
 }
+.gold-heading {
+  color: var(--primary-glow);
+  background: var(--gold-gradient);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.gold-button {
+  background: var(--gold-gradient);
+  color: var(--primary-foreground);
+  box-shadow: var(--gold-shadow);
+  font-family: var(--font-display);
+  font-weight: 700;
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+.gold-button:hover { transform: translateY(-2px); box-shadow: 0 6px 30px color-mix(in oklab, var(--primary) 30%, transparent); }
+.principle-card, .audit-tool, .premium-review {
+  backdrop-filter: blur(18px);
+}
+.premium-review {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 8px;
+  box-shadow: var(--surface-shadow);
+}
 .section-band {
   padding: 64px 20px;
   scroll-margin-top: 20px;
@@ -168,6 +198,28 @@
 }
 .template-select {
   text-overflow: ellipsis;
+}
+.court-document {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14pt;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.court-header { width: 50%; margin-left: 50%; text-align: right; }
+.court-header p { margin: 0; }
+.court-title { margin: 24pt 0 18pt; text-align: center; }
+.court-title strong { display: block; }
+.court-paragraph { margin: 0 0 10pt; text-indent: 1.25cm; text-align: justify; white-space: pre-wrap; }
+.court-requests-title { margin: 18pt 0 10pt; text-align: center; font-weight: bold; }
+.court-requests { margin: 0 0 16pt; padding-left: 1.25cm; text-align: justify; }
+.court-requests li { margin-bottom: 8pt; }
+.court-attachments { text-align: left; margin: 18pt 0; }
+.court-signature { display: flex; justify-content: space-between; align-items: baseline; gap: 24pt; margin-top: 28pt; text-align: left; }
+.court-signature span:last-child { text-align: right; }
+.court-demo { border-bottom: 1px solid var(--paper-ink); padding-bottom: 12pt; margin-bottom: 16pt; text-align: center; font-weight: bold; }
+@media (max-width: 640px) {
+  .court-header { width: 65%; margin-left: 35%; }
+  .court-signature { flex-wrap: wrap; gap: 12pt; }
 }
 @media (min-width: 768px) {
   h2 {
