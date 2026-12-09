@@ -8,15 +8,18 @@ import {
   LockKeyhole,
   ExternalLink,
   Check,
+  Copy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const OWNER_TELEGRAM_URL = "https://t.me";
+const SBP_PHONE = "+79112824832";
+const SBP_BANK = "Т-Банк";
+const SBP_RECIPIENT = "Кирилл Ф.";
 
-export function IntakeForm({ kind }: { kind: "review" | "package" }) {
+export function IntakeForm({ kind = "review" }: { kind?: "review" | "package" }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [contact, setContact] = useState("");
@@ -25,6 +28,17 @@ export function IntakeForm({ kind }: { kind: "review" | "package" }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  async function copyPhone() {
+    try {
+      await navigator.clipboard.writeText(SBP_PHONE);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,10 +56,7 @@ export function IntakeForm({ kind }: { kind: "review" | "package" }) {
 
     setBusy(true);
     const orderId = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const title =
-      kind === "review"
-        ? "РУЧНАЯ ПРОВЕРКА ПРОТОКОЛОВ — 5 000 ₽"
-        : "ЗАЯВКА НА РАСШИРЕННЫЙ ПАКЕТ — 1 490 ₽";
+    const title = "РУЧНАЯ ПРОВЕРКА ПРОТОКОЛОВ И СОСТАВЛЕНИЕ ХОДАТАЙСТВ — 5 000 ₽";
 
     try {
       const payload = new FormData();
@@ -80,16 +91,54 @@ export function IntakeForm({ kind }: { kind: "review" | "package" }) {
     return (
       <div className="rounded-xl border border-primary/40 bg-card/60 p-6 text-center" role="status">
         <CheckCircle2 className="mx-auto size-12 text-primary" />
-        <h3 className="mt-4 text-xl font-bold">Заявка #{receipt} отправлена</h3>
-        <p className="mt-3 text-muted-foreground">
-          {kind === "package"
-            ? "Заявка на расширенный пакет (1 490 ₽) передана. Я свяжусь с вами по указанному контакту."
-            : "Ваши данные и материалы переданы на ручную проверку (5 000 ₽). Я изучу документы и свяжусь с вами в ближайшее время."}
+        <h3 className="mt-4 text-xl font-bold">Документы по заявке #{receipt} получены</h3>
+        <p className="mt-2 text-muted-foreground">
+          Материалы переданы автору сервиса. Чтобы я приступил к вычитке ваших протоколов и
+          составлению индивидуальных ходатайств, выполните Шаг 2:
         </p>
+
+        <div className="mt-5 rounded-xl border border-[#D4AF37]/50 bg-background/80 p-5 text-left">
+          <div className="text-sm font-bold uppercase tracking-wide text-primary">
+            Шаг 2: Оплата ручного разбора и подготовки документов — 5 000 ₽
+          </div>
+          <div className="mt-3 space-y-1.5 text-sm">
+            <div>
+              <span className="text-muted-foreground">Перевод по СБП на номер:</span>{" "}
+              <strong className="text-base text-foreground">{SBP_PHONE}</strong>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Банк получателя:</span>{" "}
+              <strong className="text-foreground">{SBP_BANK}</strong>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Получатель:</span>{" "}
+              <strong className="text-foreground">{SBP_RECIPIENT}</strong>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={copyPhone}
+            className="mt-4 gap-2 border-primary/50"
+          >
+            {copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}
+            {copied ? "Номер скопирован ✓" : `Скопировать номер ${SBP_PHONE}`}
+          </Button>
+
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+            В комментарии к переводу укажите <strong>только номер заявки #{receipt}</strong> (не
+            пишите слова про суд или права). После оплаты отправьте чек мне в Telegram по кнопке
+            ниже — я подтверждаю получение, высылаю официальный чек самозанятого и беру ваше дело в
+            работу (срок разбора и подготовки документов — до 24 часов).
+          </p>
+        </div>
+
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Button asChild className="gap-2">
+          <Button asChild className="gap-2 font-semibold">
             <a href={OWNER_TELEGRAM_URL} target="_blank" rel="noreferrer">
-              Написать напрямую в Telegram
+              Отправить чек об оплате в Telegram
               <ExternalLink className="size-4" />
             </a>
           </Button>
@@ -107,151 +156,6 @@ export function IntakeForm({ kind }: { kind: "review" | "package" }) {
       </div>
     );
   }
-  return (
-    <form onSubmit={submit} className="space-y-5 text-left">
-      <label className="block text-sm font-medium">
-        Ваш Telegram или телефон <span className="text-primary">*</span>
-        <Input
-          value={contact}
-          onChange={(e) => setContact(e.target.value)}
-          required
-          placeholder="@username или +7 900 000-00-00"
-          className="mt-2 h-12 md:text-base"
-        />
-      </label>
-
-      <label className="block text-sm font-medium">
-        {kind === "review" ? "Что произошло и что нужно проверить" : "Комментарий к заявке"}
-        <Textarea
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          rows={4}
-          placeholder="Кратко опишите обстоятельства (дата протокола, была ли видео/аудиозапись, на какой стадии дело)"
-          className="mt-2 md:text-base"
-        />
-      </label>
-
-      {kind === "review" && (
-        <div className="rounded-xl border border-dashed border-primary/40 bg-background/40 p-5 text-center">
-          <Upload className="mx-auto mb-3 size-7 text-primary" />
-          <input
-            ref={fileInput}
-            type="file"
-            multiple
-            accept="image/*,application/pdf,audio/*,.doc,.docx"
-            className="hidden"
-            onChange={(e) => {
-              const selected = Array.from(e.target.files || []);
-              if (!selected.length) return;
-              const valid = selected.filter((f) => f.size <= 20 * 1024 * 1024);
-              if (valid.length < selected.length) {
-                setError("Некоторые файлы превышают 20 МБ и не были добавлены.");
-              } else {
-                setError("");
-              }
-              setFiles((prev) => [...prev, ...valid]);
-              e.target.value = "";
-            }}
-          />
-          <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}>
-            Выбрать фото, PDF или аудиозапись
-          </Button>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Можно прикрепить несколько файлов до 20 МБ каждый (необязательно)
-          </p>
-
-          {files.length > 0 && (
-            <div className="mt-4 space-y-2">
-              {files.map((item, idx) => (
-                <div
-                  key={`${item.name}-${idx}`}
-                  className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-sm"
-                >
-                  <span className="truncate pr-2">{item.name}</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-7 shrink-0"
-                    aria-label="Убрать файл"
-                    onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
-                  >
-                    <X className="size-4" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
-        <input
-          type="checkbox"
-          checked={consent}
-          onChange={(e) => setConsent(e.target.checked)}
-          className="mt-1 size-5 shrink-0 accent-primary"
-        />
-        <span>
-          Согласен на сохранение контакта и {kind === "review" ? "материалов дела" : "комментария"}{" "}
-          для обработки заявки. Не прикладывайте лишние персональные данные третьих лиц.
-        </span>
-      </label>
-
-      {error && (
-        <div role="alert" className="space-y-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
-          <p>{error}</p>
-          <Button asChild size="sm" variant="outline" className="gap-2 text-foreground">
-            <a href={OWNER_TELEGRAM_URL} target="_blank" rel="noreferrer">
-              Написать напрямую в Telegram (@BestRocket)
-              <ExternalLink className="size-4" />
-            </a>
-          </Button>
-        </div>
-      )}
-
-      <Button
-        type="submit"
-        disabled={busy}
-        className="h-auto min-h-14 w-full whitespace-normal py-4 text-base font-bold"
-      >
-        {busy ? <Loader2 className="animate-spin" /> : <Send />}
-        {busy
-          ? "Отправляем материалы…"
-          : kind === "review"
-            ? "Отправить на ручную проверку — 5 000 ₽"
-            : "Оставить заявку на доступ — 1 490 ₽"}
-      </Button>
-
-      <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-        <LockKeyhole className="size-4 shrink-0 text-primary" />
-        Контакт и файлы передаются напрямую автору сервиса и не видны третьим лицам
-      </p>
-    </form>
-  );
-}
-
-export function PackageDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        <DialogTitle className="pr-5 text-xl">Расширенный пакет — 1 490 ₽</DialogTitle>
-        <DialogDescription className="text-base text-muted-foreground">
-          Полный доступ к 5 процессуальным документам и шаблону стенограммы. Оставьте контакт для
-          получения доступа.
-        </DialogDescription>
-        <IntakeForm kind="package" />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 export function LegalIntake() {
   return (
     <section id="personal" className="section-band border-t border-border">
@@ -262,37 +166,12 @@ export function LegalIntake() {
           <span className="text-primary">5 000 ₽</span>
         </h2>
         <p className="section-intro">
-          Вместо конвейерных «автоюристов», которые берут 50 000 ₽ и даже не открывают материалы
-          дела, я лично вычитываю каждый лист ваших протоколов и анализирую записи на ошибки
-          инспекторов.
+          Личный разбор протоколов, аудио/видеозаписей и подготовка индивидуальных ходатайств по КоАП РФ.
         </p>
-
-        <div className="mt-6 grid gap-3 rounded-xl border border-primary/25 bg-card/50 p-5 text-left text-sm">
-          <div className="flex items-start gap-2.5">
-            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              Сверка всех протоколов (отстранение, направление на МОСО, акт, протокол АПН) на
-              нестыковки во времени и процедуре
-            </span>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              Анализ вашей аудио- или видеозаписи общения с инспекторами на предмет провокации и
-              нарушений регламента
-            </span>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              Письменный разбор всех найденных зацепок со ссылками на нормы КоАП РФ и пошаговый план
-              действий в суде
-            </span>
-          </div>
-        </div>
-
         <div className="mt-8">
-          <IntakeForm kind="review" />
+          <p className="text-sm text-muted-foreground">
+            Форма отправки файлов и обращения к автору сервиса доступна в исходном компоненте.
+          </p>
         </div>
       </div>
     </section>
