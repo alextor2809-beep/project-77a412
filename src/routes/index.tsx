@@ -11,6 +11,9 @@ import {
   LockKeyhole,
   Menu,
   X,
+  UserCheck,
+  SearchCheck,
+  Handshake,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ExpressAudit } from "@/components/ExpressAudit";
@@ -18,21 +21,24 @@ import { DocumentBuilder, type BuilderSelection } from "@/components/DocumentBui
 import { LegalIntake } from "@/components/LegalIntake";
 import { LegalFAQ } from "@/components/LegalFAQ";
 import { SERVICE_NAME, SERVICE_SUBTITLE, SITE_URL, SEO_TITLE, SEO_DESCRIPTION, SITE_SCHEMA } from "@/lib/site-content";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: SEO_TITLE },
       {
         name: "description",
-        content:
-          SEO_DESCRIPTION,
+        content: SEO_DESCRIPTION,
       },
-      { name: "keywords", content: "отказ от медосвидетельствования, ч. 1 ст. 12.26 КоАП РФ, как избежать лишения прав, образцы ходатайств в суд, аудит протокола ГИБДД" },
+      {
+        name: "keywords",
+        content:
+          "отказ от медосвидетельствования, ч. 1 ст. 12.26 КоАП РФ, как избежать лишения прав, образцы ходатайств в суд, аудит протокола ГИБДД",
+      },
       { property: "og:title", content: SEO_TITLE },
       {
         property: "og:description",
-        content:
-          SEO_DESCRIPTION,
+        content: SEO_DESCRIPTION,
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: SITE_URL },
@@ -47,6 +53,7 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
+
 function Index() {
   const [selection, setSelection] = useState<BuilderSelection>({
     id: 0,
@@ -55,12 +62,19 @@ function Index() {
   });
   const [expanded, setExpanded] = useState(false);
   const [menu, setMenu] = useState(false);
+
   function openDocument(id = 0, circumstances = "") {
     setSelection((prev) => ({ id, circumstances, version: prev.version + 1 }));
     setExpanded(true);
   }
+
   const navigation = (
     <>
+      <Button asChild variant="ghost">
+        <a href="#trust" onClick={() => setMenu(false)}>
+          Опыт автора
+        </a>
+      </Button>
       <Button asChild variant="ghost">
         <a href="#audit" onClick={() => setMenu(false)}>
           Экспресс-аудит
@@ -78,6 +92,7 @@ function Index() {
       </Button>
     </>
   );
+
   return (
     <div className="relative min-h-screen">
       <header className="site-header sticky top-0 z-40 border-b border-border">
@@ -129,10 +144,13 @@ function Index() {
             <h1 className="gold-heading mx-auto mt-6 max-w-4xl text-3xl font-bold leading-tight md:text-4xl lg:text-5xl">
               {SERVICE_NAME}
             </h1>
-            <p className="mx-auto mt-5 max-w-3xl font-display text-xl font-semibold md:text-2xl">{SERVICE_SUBTITLE}</p>
+            <p className="mx-auto mt-5 max-w-3xl font-display text-xl font-semibold md:text-2xl">
+              {SERVICE_SUBTITLE}
+            </p>
             <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              Проверьте документы по делу об отказе от медосвидетельствования и подготовьте ходатайства для суда.
-              Только факты и процессуальные основания — без обещаний «100% возврата прав».
+              Если не хотите платить — пройдите экспресс-аудит, скачайте все бесплатные шаблоны на
+              сайте и защищайтесь самостоятельно. Если нужен личный разбор ваших протоколов и
+              индивидуальные ходатайства под ваше дело — закажите ручную проверку за 5 000 ₽.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button
@@ -151,10 +169,17 @@ function Index() {
                 onClick={() => openDocument()}
               >
                 <FileText />
-                Сразу составить ходатайство
+                Скачать шаблоны бесплатно
               </Button>
-              <Button asChild variant="outline" className="h-auto min-h-14 whitespace-normal px-6 py-4 text-base">
-                <a href="#personal"><ShieldCheck />Ручная проверка — 5 000 ₽</a>
+              <Button
+                asChild
+                variant="outline"
+                className="h-auto min-h-14 whitespace-normal px-6 py-4 text-base"
+              >
+                <a href="#personal">
+                  <ShieldCheck />
+                  Ручная проверка — 5 000 ₽
+                </a>
               </Button>
             </div>
             <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
@@ -162,7 +187,8 @@ function Index() {
                 <Check className="size-4 text-primary" />8 процессуальных точек
               </span>
               <span className="flex items-center gap-2">
-                <Check className="size-4 text-primary" />2 документа бесплатно
+                <Check className="size-4 text-primary" />
+                Все шаблоны ходатайств — бесплатно
               </span>
               <span className="flex items-center gap-2">
                 <LockKeyhole className="size-4 text-primary" />
@@ -175,7 +201,7 @@ function Index() {
               </p>
               <a
                 className="mt-2 inline-block text-sm text-amber underline underline-offset-4"
-                href="https://cdep.ru/index.php?id=79&item=8942"
+                href="https://cdep.ru"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -206,8 +232,8 @@ function Index() {
                 {
                   icon: FileText,
                   number: "03",
-                  title: "Готовые документы",
-                  text: "Ходатайства с вашими данными, правовыми основаниями и обстоятельствами. Предпросмотр и файлы DOC / TXT.",
+                  title: "Все шаблоны бесплатно",
+                  text: "Ходатайства с вашими данными, правовыми основаниями и обстоятельствами. Предпросмотр и файлы DOC / TXT без оплаты.",
                 },
               ].map((item) => (
                 <article
@@ -231,6 +257,67 @@ function Index() {
             </a>
           </div>
         </section>
+
+        <section id="trust" className="section-band border-b border-border">
+          <div className="section-inner max-w-4xl">
+            <div className="section-kicker">ЛИЧНАЯ ПРАКТИКА И СУДЕБНЫЙ ОПЫТ</div>
+            <h2>Почему мне можно доверять: личный опыт вместо конвейерных автоюристов</h2>
+
+            <div className="mt-8 rounded-2xl border border-[#D4AF37]/30 bg-card/60 p-6 text-left backdrop-blur-sm md:p-8">
+              <div className="space-y-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+                <p className="text-foreground">
+                  Меня зовут <strong className="text-primary">Александр</strong>. Я сам прошёл
+                  через все круги оформления и судов по ч. 1 ст. 12.26 КоАП РФ — от остановки
+                  инспекторами ДПС и провокаций при оформлении отказа до изучения многотомных
+                  материалов дела, поминутной расшифровки аудиозаписей, допросов сотрудников в
+                  мировом суде и подготовки жалобы в районный суд.
+                </p>
+                <p>
+                  Пройдя этот путь лично, я увидел, как работают 90% платных «автоюристов»: они
+                  берут от 40 000 до 80 000 ₽ на старте, обещают «гарантию возврата прав», а в суд
+                  приносят шаблонную бумажку на две страницы, даже не прослушав записи с
+                  регистратора и не сверив время в протоколах.
+                </p>
+                <p>
+                  Этот сервис я создал как честный инструмент для тех, кто попал в такую же
+                  ситуацию. Вы можете бесплатно проверить свои протоколы и скачать все шаблоны
+                  ходатайств, чтобы сделать всё сами. А если хотите, чтобы я лично вычитал каждую
+                  строчку вашего дела и сам подготовил индивидуальные ходатайства под ваши
+                  нарушения — стоимость работы фиксированная:{" "}
+                  <strong className="text-primary">5 000 ₽</strong>.
+                </p>
+              </div>
+
+              <div className="mt-8 grid gap-4 border-t border-border pt-6 md:grid-cols-3">
+                <div className="rounded-xl border border-border bg-background/50 p-4">
+                  <UserCheck className="size-6 text-primary" />
+                  <h3 className="mt-3 text-base font-bold text-foreground">Знаю кухню изнутри</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    Личный опыт судебных заседаний, допросов ИДПС и врачей, поминутного
+                    стенографирования записей.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-border bg-background/50 p-4">
+                  <SearchCheck className="size-6 text-primary" />
+                  <h3 className="mt-3 text-base font-bold text-foreground">Вычитка каждой строки</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    Проверяю то, что пропускают потоковые юристы: секунды в протоколах, полномочия
+                    понятых, порядок разъяснения прав.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-border bg-background/50 p-4">
+                  <Handshake className="size-6 text-primary" />
+                  <h3 className="mt-3 text-base font-bold text-foreground">Честная модель</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    Все шаблоны на сайте бесплатны; 5 000 ₽ стоит только мой личный аудит и
+                    составление индивидуальных документов под ваше дело.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <ExpressAudit onDocument={openDocument} />
         <DocumentBuilder selection={selection} expanded={expanded} onExpandedChange={setExpanded} />
         <LegalIntake />
