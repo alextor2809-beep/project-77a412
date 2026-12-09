@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { Copy, Download, FileText, LockKeyhole, Check, Eye, ChevronDown } from "lucide-react";
+import { Copy, Download, Check, Eye, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { PackageDialog } from "./LegalIntake";
 import { CourtDocumentPreview } from "./CourtDocumentPreview";
 import {
   TEMPLATES,
@@ -14,10 +13,11 @@ import {
   documentText,
   documentBlob,
   downloadBlob,
-  isFreeTemplate,
   type DocumentFields,
 } from "@/lib/legal-documents";
+
 export type BuilderSelection = { id: number; circumstances: string; version: number };
+
 export function DocumentBuilder({
   selection,
   expanded,
@@ -32,18 +32,21 @@ export function DocumentBuilder({
   const [date, setDate] = useState("[дата подачи]");
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState("");
-  const [packageOpen, setPackageOpen] = useState(false);
+
   useEffect(() => {
     setDate(new Date().toLocaleDateString("ru-RU"));
   }, []);
+
   useEffect(() => {
     setTemplate(selection.id);
     if (selection.circumstances)
       setFields((prev) => ({ ...prev, circumstances: selection.circumstances }));
   }, [selection]);
-  const free = isFreeTemplate(template);
+
+  const free = true;
   const document = previewDocument(createCourtDocument(template, fields, date), free);
   const displayText = documentText(document);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(displayText);
@@ -53,17 +56,19 @@ export function DocumentBuilder({
       setMessage("Не удалось скопировать. Выделите текст в предпросмотре или скачайте TXT.");
     }
   }
+
   function download(format: "doc" | "txt") {
-    if (free && (!fields.court.trim() || !fields.name.trim() || !fields.address.trim())) {
+    if (!fields.court.trim() || !fields.name.trim() || !fields.address.trim()) {
       setMessage("Для готового документа заполните суд, ФИО и адрес регистрации.");
       return;
     }
     setMessage("");
     downloadBlob(
       documentBlob(document, format),
-      `${free ? "hodataistvo" : "demo"}-${template + 1}.${format}`,
+      `hodataistvo-${template + 1}.${format}`,
     );
   }
+
   const fieldLabels: {
     key: keyof DocumentFields;
     label: string;
@@ -105,14 +110,14 @@ export function DocumentBuilder({
           >
             {TEMPLATES.map((t, i) => (
               <option key={i} value={i}>
-                {i + 1}. {t.title} — {t.free ? "бесплатно" : "пакет"}
+                {i + 1}. {t.title} — бесплатно
               </option>
             ))}
           </select>
           <ChevronDown className="pointer-events-none absolute right-3 top-4 size-5 text-primary" />
         </div>
         <p className="mt-3 text-sm text-primary">
-          {TEMPLATES[template]?.law} · {free ? "Бесплатный документ" : "Расширенный пакет"}
+          {TEMPLATES[template]?.law} · Бесплатный шаблон
         </p>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           {fieldLabels.map((f) => (
@@ -155,39 +160,20 @@ export function DocumentBuilder({
         <div className="mb-3 flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 text-sm font-semibold">
             <Eye className="size-4 text-primary" />
-            {free ? "Предпросмотр документа" : "Предпросмотр демо"}
+            Предпросмотр документа
           </span>
-          <span className="font-mono text-sm text-muted-foreground">
-            {free ? "DOC / TXT" : "DEMO"}
-          </span>
+          <span className="font-mono text-sm text-muted-foreground">DOC / TXT</span>
         </div>
         <div className="document-paper max-h-[640px] overflow-y-auto rounded-md p-5 md:p-8">
           <CourtDocumentPreview document={document} />
         </div>
-        {!free && (
-          <div className="mt-5 border-y border-border py-5">
-            <LockKeyhole className="mx-auto size-6 text-amber" />
-            <h3 className="mt-3 text-lg font-semibold">Полный пакет — 1 490 ₽</h3>
-            <p className="mt-2 text-base text-muted-foreground">
-              5 документов + шаблон стенограммы. Полный текст трёх расширенных документов доступен
-              после оформления доступа.
-            </p>
-            <Button
-              onClick={() => setPackageOpen(true)}
-              className="mt-4 h-12 bg-amber text-amber-foreground hover:bg-amber/90"
-            >
-              Оформить доступ
-              <ArrowIcon />
-            </Button>
-          </div>
-        )}
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Button
             onClick={() => download("doc")}
             className="h-auto min-h-12 whitespace-normal py-3 text-base"
           >
             <Download />
-            {free ? "Скачать .doc бесплатно" : "Получить демо-версию .doc"}
+            Скачать .doc бесплатно
           </Button>
           <Button onClick={() => download("txt")} variant="outline" className="h-12 text-base">
             <Download />
@@ -195,7 +181,7 @@ export function DocumentBuilder({
           </Button>
           <Button onClick={copy} variant="outline" className="h-12 text-base">
             {copied ? <Check /> : <Copy />}
-            {copied ? "Скопировано" : free ? "Скопировать текст" : "Скопировать демо"}
+            {copied ? "Скопировано" : "Скопировать текст"}
           </Button>
         </div>
         {message && (
@@ -206,6 +192,7 @@ export function DocumentBuilder({
       </div>
     </div>
   );
+
   return (
     <>
       <section id="builder" className="section-band border-t border-border">
@@ -213,7 +200,7 @@ export function DocumentBuilder({
           <div className="section-kicker">02 / ПОДГОТОВКА ДОКУМЕНТОВ</div>
           <h2>Конструктор процессуальных документов</h2>
           <p className="section-intro">
-            Ваши обстоятельства — вместо универсальных обещаний. Два базовых ходатайства бесплатно.
+            Если не хотите платить — скачайте все шаблоны ходатайств на сайте бесплатно и защищайтесь самостоятельно. Если нужен личный разбор ваших протоколов и индивидуальные ходатайства под ваше дело — закажите ручную проверку за 5 000 ₽.
           </p>
           <div className="mt-9">{!expanded && workspace}</div>
         </div>
@@ -222,15 +209,11 @@ export function DocumentBuilder({
         <DialogContent className="max-h-[94dvh] max-w-6xl overflow-y-auto">
           <DialogTitle className="text-xl">Конструктор процессуальных документов</DialogTitle>
           <DialogDescription className="text-base">
-            Выберите ходатайство и заполните ваши данные.
+            Выберите ходатайство и заполните ваши данные — все шаблоны доступны бесплатно.
           </DialogDescription>
           {expanded && workspace}
         </DialogContent>
       </Dialog>
-      <PackageDialog open={packageOpen} onOpenChange={setPackageOpen} />
     </>
   );
-}
-function ArrowIcon() {
-  return <FileText className="size-4" />;
 }
