@@ -156,6 +156,126 @@ export function IntakeForm({ kind = "review" }: { kind?: "review" | "package" })
       </div>
     );
   }
+  return (
+    <form onSubmit={submit} className="space-y-5 text-left">
+      <label className="block text-sm font-medium">
+        Ваш Telegram или телефон <span className="text-primary">*</span>
+        <Input
+          value={contact}
+          onChange={(e) => setContact(e.target.value)}
+          required
+          placeholder="@username или +7 900 000-00-00"
+          className="mt-2 h-12 md:text-base"
+        />
+      </label>
+
+      <label className="block text-sm font-medium">
+        Что произошло и что нужно проверить
+        <Textarea
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          rows={4}
+          placeholder="Кратко опишите обстоятельства (дата протокола, была ли видео/аудиозапись, на какой стадии дело)"
+          className="mt-2 md:text-base"
+        />
+      </label>
+
+      <div className="rounded-xl border border-dashed border-primary/40 bg-background/40 p-5 text-center">
+        <Upload className="mx-auto mb-3 size-7 text-primary" />
+        <input
+          ref={fileInput}
+          type="file"
+          multiple
+          accept="image/*,application/pdf,audio/*,.doc,.docx"
+          className="hidden"
+          onChange={(e) => {
+            const selected = Array.from(e.target.files || []);
+            if (!selected.length) return;
+            const valid = selected.filter((f) => f.size <= 20 * 1024 * 1024);
+            if (valid.length < selected.length) {
+              setError("Некоторые файлы превышают 20 МБ и не были добавлены.");
+            } else {
+              setError("");
+            }
+            setFiles((prev) => [...prev, ...valid]);
+            e.target.value = "";
+          }}
+        />
+        <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}>
+          Выбрать фото, PDF или аудиозапись
+        </Button>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Можно прикрепить несколько файлов до 20 МБ каждый (необязательно)
+        </p>
+
+        {files.length > 0 && (
+          <div className="mt-4 space-y-2">
+            {files.map((item, idx) => (
+              <div
+                key={`${item.name}-${idx}`}
+                className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-sm"
+              >
+                <span className="truncate pr-2">{item.name}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-7 shrink-0"
+                  aria-label="Убрать файл"
+                  onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
+                >
+                  <X className="size-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          className="mt-1 size-5 shrink-0 accent-primary"
+        />
+        <span>
+          Согласен на сохранение контакта и материалов дела для обработки заявки. Не прикладывайте
+          лишние персональные данные третьих лиц.
+        </span>
+      </label>
+
+      {error && (
+        <div
+          role="alert"
+          className="space-y-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
+        >
+          <p>{error}</p>
+          <Button asChild size="sm" variant="outline" className="gap-2 text-foreground">
+            <a href={OWNER_TELEGRAM_URL} target="_blank" rel="noreferrer">
+              Написать напрямую в Telegram (@BestRocket)
+              <ExternalLink className="size-4" />
+            </a>
+          </Button>
+        </div>
+      )}
+
+      <Button
+        type="submit"
+        disabled={busy}
+        className="h-auto min-h-14 w-full whitespace-normal py-4 text-base font-bold"
+      >
+        {busy ? <Loader2 className="animate-spin" /> : <Send />}
+        {busy ? "Отправляем материалы…" : "Отправить на ручную проверку — 5 000 ₽"}
+      </Button>
+
+      <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        <LockKeyhole className="size-4 shrink-0 text-primary" />
+        Контакт и файлы передаются напрямую автору сервиса и не видны третьим лицам
+      </p>
+    </form>
+  );
+}
+
 export function LegalIntake() {
   return (
     <section id="personal" className="section-band border-t border-border">
@@ -166,12 +286,37 @@ export function LegalIntake() {
           <span className="text-primary">5 000 ₽</span>
         </h2>
         <p className="section-intro">
-          Личный разбор протоколов, аудио/видеозаписей и подготовка индивидуальных ходатайств по КоАП РФ.
+          Вместо конвейерных «автоюристов», которые берут 50 000 ₽ и даже не открывают материалы
+          дела, я лично вычитываю каждый лист ваших протоколов, анализирую записи и готовлю
+          индивидуальные ходатайства под ваше дело.
         </p>
+
+        <div className="mt-6 grid gap-3 rounded-xl border border-primary/25 bg-card/50 p-5 text-left text-sm">
+          <div className="flex items-start gap-2.5">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+            <span>
+              Сверка всех протоколов (отстранение, направление на МОСО, акт, протокол АПН) на
+              нестыковки во времени и процедуре
+            </span>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+            <span>
+              Анализ вашей аудио- или видеозаписи общения с инспекторами на предмет провокации и
+              нарушений регламента
+            </span>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+            <span>
+              Составление индивидуальных ходатайств и письменных объяснений лично мной под
+              выявленные нарушения в вашем деле
+            </span>
+          </div>
+        </div>
+
         <div className="mt-8">
-          <p className="text-sm text-muted-foreground">
-            Форма отправки файлов и обращения к автору сервиса доступна в исходном компоненте.
-          </p>
+          <IntakeForm kind="review" />
         </div>
       </div>
     </section>
