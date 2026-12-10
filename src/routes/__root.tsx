@@ -102,7 +102,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+{
+        rel: "icon",
+        type: "image/svg+xml",
+        href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0B0D' stroke='%23D4AF37' stroke-width='4'/%3E%3Cpath d='M32 14v36M22 50h20M16 24h32M16 24l-6 12h12l-6-12zm32 0l-6 12h12l-6-12z' stroke='%23D4AF37' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+      },
+
     ],
      scripts: [
       {
