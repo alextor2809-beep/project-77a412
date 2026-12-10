@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const BOT_TOKEN = "9133481823:AAHcO7i8kzDfPU_6-rQF4r49S3HjNRqROwA";
-const CHAT_ID = "774521965";
+const BOT_TOKEN = process.env.BOT_TOKEN || "";
+const CHAT_ID = process.env.CHAT_ID || "";
 const TG_API_BASE = ["https://", "api.", "telegram.org", "/bot", BOT_TOKEN].join("");
 
 const CORS_HEADERS = {
