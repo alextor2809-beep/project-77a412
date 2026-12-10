@@ -68,7 +68,9 @@ export function IntakeForm({ kind = "review" }: { kind?: "review" | "package" })
         payload.append("files", item);
       }
 
-      const res = await fetch("/api/telegram", {
+            const workerUrl = ["https://", "koap.", "alextor2809.", "workers.dev", "/api/telegram"].join("");
+      const res = await fetch(workerUrl, {
+
         method: "POST",
         body: payload,
       });
