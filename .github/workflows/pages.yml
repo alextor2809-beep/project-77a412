@@ -20,10 +20,20 @@ jobs:
           node-version: 20
       - run: npm install --legacy-peer-deps
       - run: npm run build
-      - run: cp -r dist/client/* dist/ 2>/dev/null || true
+      - name: Prepare static folder
+        run: |
+          mkdir -p _site
+          if [ -d ".output/public" ]; then
+            cp -r .output/public/* _site/
+          elif [ -d "dist/client" ]; then
+            cp -r dist/client/* _site/
+          elif [ -d "dist" ]; then
+            cp -r dist/* _site/
+          fi
+          echo "help1226.ru" > _site/CNAME
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/client
+          path: _site
 
   deploy:
     environment:
@@ -34,3 +44,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
